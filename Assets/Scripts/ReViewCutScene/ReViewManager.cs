@@ -16,6 +16,12 @@ public class ReViewManager : MonoBehaviour
 
     [Header("Description Popup")]
     [SerializeField] private GameObject descriptionPanel; // 설명 팝업 패널
+    [SerializeField] private TMP_Text titleText;          // 제목(스테이지 이름) 텍스트
+    [Tooltip("cutSceneButtons 와 같은 순서 (0: 인트로, 1~4: 스테이지 1~4)")]
+    [SerializeField] private string[] titles = new string[1 + GameData.StageCount];
+    [SerializeField] private Image descriptionImage;      // 설명 이미지
+    [Tooltip("cutSceneButtons 와 같은 순서 (0: 인트로, 1~4: 스테이지 1~4)")]
+    [SerializeField] private Sprite[] descriptionSprites = new Sprite[1 + GameData.StageCount];
     [SerializeField] private TMP_Text summaryText;        // 스토리 요약 텍스트
     [Tooltip("cutSceneButtons 와 같은 순서 (0: 인트로, 1~4: 스테이지 1~4)")]
     [SerializeField, TextArea(3, 8)] private string[] summaries = new string[1 + GameData.StageCount];
@@ -63,6 +69,14 @@ public class ReViewManager : MonoBehaviour
 
         // 바로 이동하지 않고 설명 팝업을 띄움
         _selectedStageIndex = stageIndex;
+        if (titleText != null)
+            titleText.text = buttonIndex < titles.Length ? titles[buttonIndex] : string.Empty;
+        if (descriptionImage != null)
+        {
+            Sprite sprite = buttonIndex < descriptionSprites.Length ? descriptionSprites[buttonIndex] : null;
+            descriptionImage.sprite = sprite;
+            descriptionImage.enabled = sprite != null; // 이미지 없으면 숨김 (흰 사각형 방지)
+        }
         summaryText.text = buttonIndex < summaries.Length ? summaries[buttonIndex] : string.Empty;
         descriptionPanel.SetActive(true);
     }

@@ -11,8 +11,9 @@ public class GameOverUIController : MonoBehaviour
     [SerializeField] private StarRatingView starRating; // 별 표시 (스테이지 모드 전용)
 
     [Header("Alarm Texts")]
-    [SerializeField] private string clearAlarmText = "과거에서 선물을 잔뜩 모았어요!"; // 클리어(1별 이상)
-    [SerializeField] private string failAlarmText = "실패 텍스트(임시)";              // 클리어 실패
+    [SerializeField] private string clearAlarmFormat = "아싸! {0} 추억을 충분히 모았어요!"; // 클리어(1별 이상), {0} = 스테이지별 시절 이름
+    [SerializeField] private string[] stageEraNames = { "어린시절", "학창시절", "대학시절", "신입시절" }; // 인덱스 = stageIndex
+    [SerializeField] private string failAlarmText = "조금만 더 모으면 될 거 같아요! 아자아자!";              // 클리어 실패
 
     [Header("Scene Names")]
     [SerializeField] private string CutSceneName = "CutScene";
@@ -106,7 +107,7 @@ public class GameOverUIController : MonoBehaviour
         }
 
         // 알람 텍스트 (클리어 여부만)
-        alarm.text = isCleared ? clearAlarmText : failAlarmText;
+        alarm.text = isCleared ? GetClearAlarmText(stageIndex) : failAlarmText;
 
         if (!isCleared)
         {
@@ -136,6 +137,15 @@ public class GameOverUIController : MonoBehaviour
         {
             BackendRank.Instance.RankInsertCurrentStageHighScore();
         }
+    }
+
+    // 스테이지별 클리어 텍스트 ("아싸! 어린시절 추억을 충분히 모았어요!" 등)
+    private string GetClearAlarmText(int stageIndex)
+    {
+        string eraName = (stageEraNames != null && stageIndex >= 0 && stageIndex < stageEraNames.Length)
+            ? stageEraNames[stageIndex]
+            : "";
+        return string.Format(clearAlarmFormat, eraName);
     }
 
     // 첫 클리어 시: 선물하러 가기 버튼만 표시
