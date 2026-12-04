@@ -52,6 +52,12 @@ namespace Galaga
         [Tooltip("이 Y 아래로 내려간 오브젝트는 화면 밖으로 판단해 제거")]
         public float bottomDespawnY = -5.5f;
 
+        [Header("히트박스 (CircleCollider2D 반지름, 월드 단위)")]
+        [Tooltip("적이 히트박스")]
+        public float enemyHitRadius = 0.5f;
+        [Tooltip("플레이어가 히트박스")]
+        public float playerHitRadius = 0.45f;
+
         [Header("플레이어")]
         [Tooltip("좌우 터치/키보드로 이동할 때의 최대 속도")]
         public float playerMoveSpeed = 12f;

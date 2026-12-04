@@ -86,7 +86,7 @@ namespace Galaga
             sr.sortingOrder = 3;
 
             var col = go.AddComponent<CircleCollider2D>();
-            col.radius = 0.42f;
+            col.radius = _config.enemyHitRadius;
             col.isTrigger = true;
 
             var enemy = go.AddComponent<GalagaEnemy>();

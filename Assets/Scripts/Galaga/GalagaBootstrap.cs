@@ -107,7 +107,7 @@ namespace Galaga
             SetupPlayerVisual(go, cfg);
 
             var col = go.AddComponent<CircleCollider2D>();
-            col.radius = 0.32f;
+            col.radius = cfg.playerHitRadius;
             col.isTrigger = true;
 
             var rb = go.AddComponent<Rigidbody2D>();
