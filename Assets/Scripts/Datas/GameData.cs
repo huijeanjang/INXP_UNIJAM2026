@@ -57,16 +57,12 @@ public class GameData
     /// </summary>
     public List<bool> stageUnlocked;
     public bool rankModeUnlocked = false; // 랭크모드 해금 여부
+    public bool rankModeUnlockPopupShown = false; // 랭크모드 해금 팝업 확인 여부
 
     /// <summary>
     /// 스테이지별 하이스코어 저장용
     /// </summary>
     public List<int> stageHighScore;
-
-    /// <summary>
-    /// 스테이지별 클리어 기준 저장용
-    /// </summary>
-    public List<int> stageClearCriteria;
 
     public GameData()
     {
@@ -82,13 +78,6 @@ public class GameData
         {
             stageHighScore[i] = -1;
         }
-
-        stageClearCriteria = new List<int>(new int[StageCount]);
-
-        stageClearCriteria[0] = 5000; // 스테이지 1 클리어 기준 5000점
-        stageClearCriteria[1] = 5000; // 스테이지 2 클리어 기준 5000점
-        stageClearCriteria[2] = 5000; // 스테이지 3 클리어 기준 5000점
-        stageClearCriteria[3] = 5000; // 스테이지 4 클리어 기준 5000점
     }
 }
 
