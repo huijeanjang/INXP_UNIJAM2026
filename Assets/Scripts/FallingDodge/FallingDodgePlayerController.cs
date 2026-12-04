@@ -14,6 +14,14 @@ namespace FallingDodge
         [SerializeField] private float maxX = 2.8f;
         [SerializeField] private bool allowKeyboardInEditor = true;
 
+        [Header("공중 부유 연출 (스프라이트만 위아래로 흔듦, 콜라이더는 고정)")]
+        [SerializeField, Min(0f)] private float hoverAmplitude = 0.12f; // 위아래 이동 폭 (스프라이트 로컬 좌표 기준)
+        [SerializeField, Min(0.1f)] private float hoverPeriod = 1.6f;   // 한 번 오르내리는 데 걸리는 시간(초)
+
+        [Header("이동 방향 기울기 연출 (스테이지 4 갤러그와 동일한 방식, 스프라이트만 회전)")]
+        [SerializeField, Min(0f)] private float tiltAngle = 10f;         // 최대 기울기 각도(도)
+        [SerializeField, Min(0.01f)] private float tiltSmoothTime = 0.1f; // 목표 각도까지 따라가는 시간(초)
+
         public bool IsAnimating { get; private set; }
 
         private bool _canMove;
@@ -30,11 +38,24 @@ namespace FallingDodge
         private float _touchDirection;
         private bool _isFacingLeft;
         private float _moveSpeedMultiplier = 1f;
+        private Transform _hoverVisual;
+        private Vector3 _hoverVisualBaseLocalPosition;
+        private Quaternion _hoverVisualBaseLocalRotation;
+        private float _hoverTime;
+        private float _tiltZ;
+        private float _tiltZVelocity;
 
         private void Awake()
         {
             _canMove = true;
             _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            // 스프라이트가 자식일 때만 부유 연출 적용 (루트를 흔들면 콜라이더·이동·등장/사망 트윈과 충돌)
+            if (_spriteRenderer != null && _spriteRenderer.transform != transform)
+            {
+                _hoverVisual = _spriteRenderer.transform;
+                _hoverVisualBaseLocalPosition = _hoverVisual.localPosition;
+                _hoverVisualBaseLocalRotation = _hoverVisual.localRotation;
+            }
             _rigidbody2D = GetComponent<Rigidbody2D>();
             _collider2D = GetComponent<Collider2D>();
             _initialPosition = transform.position;
@@ -65,6 +86,7 @@ namespace FallingDodge
             transform.position = _initialPosition + Vector3.down * 6f;
             transform.rotation = _initialRotation;
             transform.localScale = _initialScale;
+            ResetHover();
 
             if (_rigidbody2D != null)
             {
@@ -122,19 +144,19 @@ namespace FallingDodge
 
         private void Update()
         {
-            if (!_canMove)
-            {
-                return;
-            }
-
             if (GameSceneManager.Instance != null &&
                 (GameSceneManager.Instance.IsPaused || GameSceneManager.Instance.IsGameOver))
             {
-                return;
+                return; // 일시정지/게임오버 중에는 부유 연출도 그 자리에서 멈춤
             }
 
-            float direction = ReadHorizontalDirection();
-            if (Mathf.Approximately(direction, 0f))
+            // 등장 연출·시작 대기 중에도 떠 있는 느낌을 주기 위해 이동 가능 여부와 무관하게 적용
+            UpdateHover();
+
+            float direction = _canMove ? ReadHorizontalDirection() : 0f;
+            UpdateTilt(direction); // 멈추거나 이동 불가 상태면 0도로 부드럽게 복귀
+
+            if (!_canMove || Mathf.Approximately(direction, 0f))
             {
                 return;
             }
@@ -144,6 +166,43 @@ namespace FallingDodge
             position.x = Mathf.Clamp(position.x, minX, maxX);
             SpriteFlip(direction);
             transform.position = position;
+        }
+
+        private void UpdateHover()
+        {
+            if (_hoverVisual == null || hoverAmplitude <= 0f)
+            {
+                return;
+            }
+
+            _hoverTime += Time.deltaTime;
+            float offsetY = Mathf.Sin(_hoverTime * (2f * Mathf.PI / hoverPeriod)) * hoverAmplitude;
+            _hoverVisual.localPosition = _hoverVisualBaseLocalPosition + Vector3.up * offsetY;
+        }
+
+        private void UpdateTilt(float direction)
+        {
+            if (_hoverVisual == null)
+            {
+                return;
+            }
+
+            // 오른쪽 이동 시 시계 방향(-Z), 왼쪽 이동 시 반시계 방향(+Z)으로 기울어짐
+            float targetTilt = -direction * tiltAngle;
+            _tiltZ = Mathf.SmoothDamp(_tiltZ, targetTilt, ref _tiltZVelocity, tiltSmoothTime);
+            _hoverVisual.localRotation = _hoverVisualBaseLocalRotation * Quaternion.Euler(0f, 0f, _tiltZ);
+        }
+
+        private void ResetHover()
+        {
+            _hoverTime = 0f;
+            _tiltZ = 0f;
+            _tiltZVelocity = 0f;
+            if (_hoverVisual != null)
+            {
+                _hoverVisual.localPosition = _hoverVisualBaseLocalPosition;
+                _hoverVisual.localRotation = _hoverVisualBaseLocalRotation;
+            }
         }
 
         private void SpriteFlip(float direction)

@@ -31,7 +31,7 @@ namespace FallingDodge.Configs
 
         [Header("Spawn Timing")]
         [Tooltip("스폰이 시작되기 전 대기 시간입니다. 값이 클수록 게임 시작 후 첫 오브젝트가 늦게 나옵니다.")]
-        [Min(0.0f)] public float InitialSpawnDelay = 1.5f;
+        [Min(0.0f)] public float InitialSpawnDelay = 0.3f;
         [Tooltip("초반 스폰 간격입니다. 값이 작을수록 초반부터 오브젝트가 더 자주 생성됩니다.")]
         [Min(0.01f)] public float BaseSpawnInterval = 0.7f;
         [Tooltip("난이도가 오른 뒤 도달하는 최소 스폰 간격입니다. 값이 작을수록 후반에 더 촘촘하게 생성됩니다.")]
