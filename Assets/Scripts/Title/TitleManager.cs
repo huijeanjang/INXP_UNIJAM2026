@@ -31,6 +31,10 @@ public class TitleManager : MonoBehaviour
     [SerializeField, Min(1)] private int testLoginTapCount = 7;
     [SerializeField, Min(0.05f)] private float testLoginTapInterval = 0.5f;
 
+    [Header("자동 로그인")]
+    [Tooltip("타임아웃 시간")]
+    [SerializeField, Min(0f)] private float backendInitTimeout = 5f;
+
     private int _testLoginTapCounter;
     private float _lastTestLoginTapTime = float.NegativeInfinity;
 
@@ -72,8 +76,31 @@ public class TitleManager : MonoBehaviour
 
     private IEnumerator CoApplyInitialTitleUi()
     {
+        // 자동 로그인 확인 중에는 로그인/메인 버튼 모두 숨김 
+        SetTitleButtonsVisible(main: false, login: false);
         yield return null;
+
+        // 타임아웃 시간 동안 대기
+        float waitUntil = Time.realtimeSinceStartup + backendInitTimeout;
+        while (!Backend.IsInitialized && Time.realtimeSinceStartup < waitUntil)
+            yield return null;
+
+        if (Backend.IsInitialized && !BackendLogin.IsLoggedIn())
+        {
+            yield return null; // 화면을 먼저 그린 뒤 동기 호출
+            if (BackendLogin.Instance.TryAutoLogin())
+                BackendGameData.Instance.EnsureUserDataForCurrentUser();
+        }
+
         ApplyInitialTitleUi();
+    }
+
+    private void SetTitleButtonsVisible(bool main, bool login)
+    {
+        if (mainButtons != null)
+            mainButtons.SetActive(main);
+        if (loginButtons != null)
+            loginButtons.SetActive(login);
     }
 
     private void ApplyInitialTitleUi()

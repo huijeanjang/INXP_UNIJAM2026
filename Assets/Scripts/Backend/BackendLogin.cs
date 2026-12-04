@@ -112,6 +112,33 @@ public class BackendLogin
     }
 
     /// <summary>
+    /// 기기에 저장된 뒤끝 토큰으로 자동 로그인합.
+    /// 구글 페더레이션/커스텀 로그인 성공 시 SDK가 토큰을 기기에 저장하므로, 이전에 로그인한 적이 있으면 true
+    /// 토큰이 없거나 만료되었거나 네트워크 오류면 false
+    /// </summary>
+    public bool TryAutoLogin()
+    {
+        if (!Backend.IsInitialized)
+        {
+            Debug.LogWarning("[BackendLogin] 뒤끝 초기화 전이라 자동 로그인을 건너뜁니다.");
+            return false;
+        }
+
+        if (IsLoggedIn())
+            return true;
+
+        var bro = Backend.BMember.LoginWithTheBackendToken();
+        if (bro.IsSuccess())
+        {
+            Debug.Log("[BackendLogin] 자동 로그인 성공 : " + bro);
+            return true;
+        }
+
+        Debug.Log("[BackendLogin] 자동 로그인 실패 (수동 로그인 필요) : " + bro);
+        return false;
+    }
+
+    /// <summary>
     /// 로그인된 계정의 닉네임을 변경합니다. 결과는 반환값으로 확인할 수 있습니다.
     /// </summary>
     public BackendReturnObject UpdateNickname(string nickname)
