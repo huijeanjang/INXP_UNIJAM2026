@@ -158,6 +158,30 @@ public class BackendLogin
             Debug.LogWarning("[BackendLogin] 로그아웃 요청 실패 (로컬 기록은 삭제함) : " + bro);
     }
 
+    /// <summary>
+    /// 회원 탈퇴 (즉시 탈퇴) - 성공 시 로그인 종류 기록도 삭제
+    /// 실패하면 계정과 기록은 그대로 유지
+    /// </summary>
+    public bool WithdrawAccount()
+    {
+        if (!IsLoggedIn())
+        {
+            Debug.LogWarning("[BackendLogin] 로그인 상태가 아니라 탈퇴할 수 없음");
+            return false;
+        }
+
+        var bro = Backend.BMember.WithdrawAccount();
+        if (!bro.IsSuccess())
+        {
+            Debug.LogError("[BackendLogin] 회원 탈퇴 실패 : " + bro);
+            return false;
+        }
+
+        Debug.Log("[BackendLogin] 회원 탈퇴 성공 : " + bro);
+        ClearSavedLoginType();
+        return true;
+    }
+
     // 로그인 (테스트용 커스텀 계정) — 자동 로그인 대상이 아니도록 Custom으로 기록
     public bool CustomLogin(string id, string pw)
     {

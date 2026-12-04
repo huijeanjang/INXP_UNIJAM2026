@@ -15,6 +15,11 @@ public class TitleManager : MonoBehaviour
     [SerializeField] private GameObject dashboardPanel;
     [SerializeField] private GameObject writeNamePanel;
     [SerializeField] private TMP_InputField inputName;
+    [SerializeField] private ConfirmPopup confirmPopup;
+
+    [Header("탈퇴 문구")]
+    [SerializeField, TextArea] private string withdrawConfirmMessage = "정말 탈퇴하시겠어요?\n모든 플레이 기록과 랭킹이 삭제되며 되돌릴 수 없어요";
+    [SerializeField, TextArea] private string withdrawFailMessage = "탈퇴에 실패했어요\n잠시 후 다시 시도해주세요";
 
     [Header("Title flow")]
     public GameObject mainButtons;
@@ -368,15 +373,72 @@ public class TitleManager : MonoBehaviour
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
 
-#if UNITY_ANDROID && !UNITY_EDITOR
-        // 구글 계정 선택 상태도 해제해야 다음 로그인 때 계정을 다시 고를 수 있음
-        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google)
-            TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(GoogleSignOutCallback);
-#endif
-
+        SignOutGoogleIfNeeded();
         BackendLogin.Instance.Logout();
 
         ApplyUiAfterLogout();
+    }
+
+    /// <summary>탈퇴 버튼 (설정창 WithdrawButton에 연결 필요) - 확인 창을 먼저 띄움</summary>
+    public void OnWithdrawButton()
+    {
+        GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
+
+        if (!BackendLogin.IsLoggedIn())
+        {
+            Debug.LogWarning("TitleManager: 로그인 상태가 아니라 탈퇴할 수 없음");
+            return;
+        }
+
+        if (confirmPopup == null)
+        {
+            Debug.LogWarning("TitleManager: confirmPopup이 인스펙터에 연결되지 않았습니다.");
+            return;
+        }
+
+        // 테스트 계정(user1)은 탈퇴 막음
+        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Custom)
+        {
+            Debug.LogWarning("TitleManager: 테스트 계정은 탈퇴 불가");
+            confirmPopup.ShowAlert("테스트 계정은 탈퇴할 수 없어요");
+            return;
+        }
+
+        confirmPopup.Show(withdrawConfirmMessage, WithdrawAccount);
+    }
+
+    // 확인 창에서 확인을 눌렀을 때: 뒤끝 탈퇴 → 구글 로그아웃 → 기기 데이터 초기화 → 로그인 화면
+    private void WithdrawAccount()
+    {
+        // 구글 로그아웃 여부 판단에 필요하므로 탈퇴(기록 삭제) 전에 미리 확인
+        bool wasGoogleLogin = BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google;
+
+        if (!BackendLogin.Instance.WithdrawAccount())
+        {
+            confirmPopup.ShowAlert(withdrawFailMessage);
+            return;
+        }
+
+        if (wasGoogleLogin)
+            SignOutGoogle();
+
+        GameManager.Instance.ResetAllData();
+
+        ApplyUiAfterLogout();
+    }
+
+    // 구글 계정 선택 상태도 해제해야 다음 로그인 때 계정을 다시 고를 수 있음
+    private void SignOutGoogleIfNeeded()
+    {
+        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google)
+            SignOutGoogle();
+    }
+
+    private void SignOutGoogle()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(GoogleSignOutCallback);
+#endif
     }
 
     private void GoogleSignOutCallback(bool isSuccess, string error)
