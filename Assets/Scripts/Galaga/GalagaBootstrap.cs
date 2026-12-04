@@ -37,7 +37,7 @@ namespace Galaga
             var projectilesRoot = new GameObject("Projectiles");
             projectilesRoot.transform.SetParent(transform, false);
 
-            CreateBackground(activeConfig);
+            CreateBackground(activeConfig, cam);
             GalagaPlayerController player = CreatePlayer(activeConfig, cam);
             GalagaEnemySpawner spawner = CreateSpawner(projectilesRoot.transform);
             GalagaItemDropper dropper = CreateItemDropper();
@@ -80,7 +80,7 @@ namespace Galaga
             return cam;
         }
 
-        private GalagaBackgroundScroller CreateBackground(GalagaConfig cfg)
+        private GalagaBackgroundScroller CreateBackground(GalagaConfig cfg, Camera cam)
         {
             var go = new GameObject("GalagaBackground");
             go.transform.SetParent(transform, false);
@@ -93,8 +93,13 @@ namespace Galaga
                 return scroller;
             }
 
-            float worldHeight = cameraOrthographicSize * 2f;
-            scroller.Initialize(cfg.backgroundScrollSpeed, cfg.backgroundTileSprite, worldHeight, -100);
+            // 실제 화면에 보이는 영역 크기 (카메라 기준, 없으면 화면 비율로 계산)
+            bool hasOrthoCam = cam != null && cam.orthographic;
+            float worldHeight = (hasOrthoCam ? cam.orthographicSize : cameraOrthographicSize) * 2f;
+            float aspect = hasOrthoCam ? cam.aspect : (float)Screen.width / Mathf.Max(1, Screen.height);
+            float worldWidth = worldHeight * aspect;
+
+            scroller.Initialize(cfg.backgroundScrollSpeed, cfg.backgroundTileSprite, worldWidth, worldHeight, -100);
             return scroller;
         }
 

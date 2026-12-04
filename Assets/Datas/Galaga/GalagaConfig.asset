@@ -31,7 +31,7 @@ MonoBehaviour:
   enemyEntryDropHeight: 1.7
   bottomDespawnY: -5.5
   enemyHitRadius: 0.5
-  playerHitRadius: 0.5
+  playerHitRadius: 0.65
   playerMoveSpeed: 12
   playerMoveSmoothTime: 0.08
   playerBankAngle: 10
