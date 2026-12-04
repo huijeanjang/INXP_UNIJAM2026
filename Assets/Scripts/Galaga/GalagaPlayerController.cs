@@ -1,5 +1,4 @@
-﻿using Core.Input;
-using DG.Tweening;
+﻿using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -111,11 +110,13 @@ namespace Galaga
 
             if (GalagaGameManager.IsGameplayFrozen)
             {
+                HoldStillUntilRelease();
                 return;
             }
 
             if (GameSceneManager.Instance != null && GameSceneManager.Instance.IsInputGateActive)
             {
+                HoldStillUntilRelease();
                 return;
             }
 
@@ -125,14 +126,33 @@ namespace Galaga
             HandleFiring();
         }
 
+        // 일시정지/화면 전환 중에는 멈추고, 그동안 누르고 있던 손가락은 한 번 뗄 때까지 무시
+        private void HoldStillUntilRelease()
+        {
+            _velocityX = 0f;
+            _velocityXDamp = 0f;
+            _blockPointerUntilRelease = true;
+        }
+
+        // 앱이 백그라운드로 가면 손 뗀 이벤트를 못 받을 수 있으므로 정지 + 다시 누를 때까지 무시
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) HoldStillUntilRelease();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) HoldStillUntilRelease();
+        }
+
         private void HandleMovement()
         {
-            float direction = ReadHorizontalDirection();
-
             if (_blockPointerUntilRelease && !IsPointerHeld())
             {
                 _blockPointerUntilRelease = false;
             }
+
+            float direction = ReadHorizontalDirection();
 
             float maxSpeed = _config.playerMoveSpeed;
             float targetSpeed = direction * maxSpeed;
@@ -185,12 +205,49 @@ namespace Galaga
                 return keyboardDirection;
             }
 
-            if (UnifiedInputManager.Instance != null && UnifiedInputManager.Instance.IsPressing)
+            // 이전 화면/일시정지 중부터 누르고 있던 입력은 한 번 뗄 때까지 이동에 쓰지 않음
+            if (_blockPointerUntilRelease) return 0f;
+
+            if (TryGetActivePointerX(out float screenX))
             {
-                return GetDirectionFromScreenX(UnifiedInputManager.Instance.PointerPosition.x);
+                return GetDirectionFromScreenX(screenX);
             }
 
             return 0f;
+        }
+
+        private static bool TryGetActivePointerX(out float screenX)
+        {
+            screenX = 0f;
+
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen != null)
+            {
+                bool found = false;
+                double latestStartTime = double.MinValue;
+                foreach (var touch in touchscreen.touches)
+                {
+                    if (!touch.isInProgress) continue;
+
+                    double startTime = touch.startTime.ReadValue();
+                    if (startTime < latestStartTime) continue;
+
+                    latestStartTime = startTime;
+                    screenX = touch.position.ReadValue().x;
+                    found = true;
+                }
+
+                if (found) return true;
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.isPressed)
+            {
+                screenX = mouse.position.ReadValue().x;
+                return true;
+            }
+
+            return false;
         }
 
         private float ReadKeyboardDirection()
@@ -207,12 +264,7 @@ namespace Galaga
 
         private static bool IsPointerHeld()
         {
-            if (UnifiedInputManager.Instance != null && UnifiedInputManager.Instance.IsPressing)
-            {
-                return true;
-            }
-
-            return Pointer.current != null && Pointer.current.press.isPressed;
+            return TryGetActivePointerX(out _);
         }
 
         private static float GetDirectionFromScreenX(float screenX)
