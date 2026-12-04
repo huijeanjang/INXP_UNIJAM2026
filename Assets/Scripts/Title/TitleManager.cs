@@ -16,10 +16,7 @@ public class TitleManager : MonoBehaviour
     [SerializeField] private GameObject writeNamePanel;
     [SerializeField] private TMP_InputField inputName;
     [SerializeField] private ConfirmPopup confirmPopup;
-
-    [Header("탈퇴 문구")]
-    [SerializeField, TextArea] private string withdrawConfirmMessage = "정말 탈퇴하시겠어요?\n모든 플레이 기록과 랭킹이 삭제되며 되돌릴 수 없어요";
-    [SerializeField, TextArea] private string withdrawFailMessage = "탈퇴에 실패했어요\n잠시 후 다시 시도해주세요";
+    [SerializeField] private GameObject writeNameCloseButton; // 닉네임 창 닫기 버튼 (변경할 때만 표시, 최초 등록 땐 숨김)
 
     [Header("Title flow")]
     public GameObject mainButtons;
@@ -33,18 +30,22 @@ public class TitleManager : MonoBehaviour
     [SerializeField] private string lobbySceneName = "LobbyScene";
     [SerializeField] private string CutSceneName = "CutScene";
 
-    [SerializeField, Min(1)] private int testLoginTapCount = 7;
-    [SerializeField, Min(0.05f)] private float testLoginTapInterval = 0.5f;
+    [Header("숨김 테스트 로그인 (연타)")]
+    [SerializeField] private TapCounter testLoginTap = new TapCounter();
 
     [Header("자동 로그인")]
     [Tooltip("타임아웃 시간")]
     [SerializeField, Min(0f)] private float backendInitTimeout = 5f;
 
-    private int _testLoginTapCounter;
-    private float _lastTestLoginTapTime = float.NegativeInfinity;
+    private NicknamePanel _nicknamePanel;
 
     // 구글 로그인 콜백은 메인 스레드가 아닐 수 있으므로 토큰만 받아두고 Update에서 처리
     private volatile string _pendingGoogleToken;
+
+    private void Awake()
+    {
+        _nicknamePanel = new NicknamePanel(writeNamePanel, inputName, writeNameCloseButton, ShowAlert);
+    }
 
     private void Update()
     {
@@ -60,8 +61,7 @@ public class TitleManager : MonoBehaviour
     private void Start()
     {
         settingPanel.SetActive(false);
-        if (writeNamePanel != null)
-            writeNamePanel.SetActive(false);
+        _nicknamePanel.Close();
         GameManager.Instance.soundManager.PlayBGM(SoundManager.BGM.Title);
         GameManager.Instance.currentStageNum = -1; // 타이틀 진입 시 스테이지 번호 초기화
 
@@ -70,7 +70,7 @@ public class TitleManager : MonoBehaviour
 
     private IEnumerator CoApplyInitialTitleUi()
     {
-        // 자동 로그인 확인 중에는 로그인/메인 버튼 모두 숨김 
+        // 자동 로그인 확인 중에는 로그인/메인 버튼 모두 숨김
         SetTitleButtonsVisible(main: false, login: false);
         yield return null;
 
@@ -112,7 +112,7 @@ public class TitleManager : MonoBehaviour
         if (ShouldShowWriteNamePanelAfterLogin())
         {
             SetTitleButtonsVisible(main: false, login: false);
-            OpenWriteNamePanel();
+            _nicknamePanel.Open();
             return;
         }
 
@@ -121,7 +121,7 @@ public class TitleManager : MonoBehaviour
 
     private void ShowLoginButtons()
     {
-        CloseWriteNamePanel();
+        _nicknamePanel.Close();
         SetTitleButtonsVisible(main: false, login: true);
     }
 
@@ -133,30 +133,12 @@ public class TitleManager : MonoBehaviour
             loginButtons.SetActive(login);
     }
 
-    private void OpenWriteNamePanel()
+    private void ShowAlert(string message)
     {
-        if (writeNamePanel == null)
-        {
-            Debug.LogWarning("TitleManager: writeNamePanel이 인스펙터에 연결되지 않았습니다.");
-            return;
-        }
-
-        writeNamePanel.SetActive(true);
-        if (inputName != null)
-        {
-            string existingNickname = BackendLogin.IsLoggedIn()
-                ? BackendLogin.GetBackendNickname()
-                : string.Empty;
-            inputName.text = string.IsNullOrEmpty(existingNickname) ? string.Empty : existingNickname;
-            inputName.Select();
-            inputName.ActivateInputField();
-        }
-    }
-
-    private void CloseWriteNamePanel()
-    {
-        if (writeNamePanel != null)
-            writeNamePanel.SetActive(false);
+        if (confirmPopup != null)
+            confirmPopup.ShowAlert(message);
+        else
+            Debug.LogWarning("TitleManager: confirmPopup 미연결 - " + message);
     }
 
     /// <summary>닉네임 변경 버튼 — 패널을 엽니다. 기존 닉네임이 있으면 입력란에 표시합니다.</summary>
@@ -170,35 +152,28 @@ public class TitleManager : MonoBehaviour
             return;
         }
 
-        OpenWriteNamePanel();
+        _nicknamePanel.Open();
     }
 
-    /// <summary>닉네임 패널 닫기 버튼 — 변경 없이 패널만 닫습니다.</summary>
+    /// <summary>닉네임 패널 닫기 버튼 — 변경 없이 패널만 닫음 (최초 등록 중에는 닫기 불가)</summary>
     public void OnCloseWriteNamePanelButton()
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
-        CloseWriteNamePanel();
+        _nicknamePanel.TryClose();
     }
 
-    private bool TryApplyNicknameInput()
+    // WriteNamePanel 확인: 닉네임 없으면 등록, 있으면 변경
+    public void OnWriteNameConfirmButton()
     {
-        if (!BackendLogin.IsLoggedIn())
-        {
-            Debug.LogWarning("TitleManager: 로그인 후 닉네임을 변경할 수 있습니다.");
-            return false;
-        }
+        GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
 
-        string nickname = inputName.text == null ? string.Empty : inputName.text.Trim();
-        if (string.IsNullOrEmpty(nickname))
-            return false;
+        if (!_nicknamePanel.TryApply(out bool isFirstRegistration))
+            return;
 
-        var bro = BackendLogin.Instance.UpdateNickname(nickname);
-        if (!bro.IsSuccess())
-            return false;
-
-        GameManager.Instance.GameData.playerName = nickname;
-        SaveLoadManager.Instance?.SaveGame();
-        return true;
+        if (isFirstRegistration)
+            ApplyTitleUiLoggedIn();
+        else
+            _nicknamePanel.Close();
     }
 
     public void OnStartGameButton()
@@ -307,75 +282,31 @@ public class TitleManager : MonoBehaviour
     public void OnGoogleLoginButton() //구글 로그인 버튼 클릭
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
-        TheBackend.ToolKit.GoogleLogin.Android.GoogleLogin(GoogleLoginCallback);
-    }
-
-    private void GoogleLoginCallback(bool isSuccess, string errorMessage, string token) // 구글 로그인 콜백
-    {
-        if (isSuccess == false)
-        {
-            Debug.LogError(errorMessage);
-            return;
-        }
 
         // 실제 뒤끝 로그인은 Update(메인 스레드)에서 처리
-        _pendingGoogleToken = token;
+        AccountService.RequestGoogleLogin(token => _pendingGoogleToken = token);
     }
 
-    // WriteNamePanel 확인: 닉네임 없으면 등록, 있으면 변경
-    public void OnWriteNameConfirmButton()
-    {
-        GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
-
-        bool hadNickname = BackendLogin.HasBackendNickname();
-
-        if (!TryApplyNicknameInput())
-            return;
-
-        if (hadNickname)
-            CloseWriteNamePanel();
-        else
-            ApplyTitleUiLoggedIn();
-    }
-
-    // 테스트 로컬 로그인 (숨김 버튼)
+    // 테스트 로컬 로그인 (숨김 버튼) - 연타 횟수를 채워야 실행, 연타 중에는 효과음 없음
     public void OnTestLoginButton()
     {
-        float now = Time.unscaledTime;
-        if (now - _lastTestLoginTapTime > testLoginTapInterval)
-            _testLoginTapCounter = 0;
-
-        _lastTestLoginTapTime = now;
-        _testLoginTapCounter++;
-
-        if (_testLoginTapCounter < testLoginTapCount)
+        if (!testLoginTap.Tap())
             return;
 
-        _testLoginTapCounter = 0;
-        TestLogin();
-    }
-
-    private void TestLogin()
-    {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
-        if (!BackendLogin.Instance.CustomLogin("user1", "1234"))
-            return;
-
-        OnLoginSucceeded();
+        if (AccountService.TestLogin())
+            OnLoginSucceeded();
     }
 
     /// <summary>
     /// 로그아웃 버튼 (설정창 LogoutButton에 연결됨)
-    /// 뒤끝 로그아웃 + 로그인 종류 기록 삭제 → 다음 실행 시 자동 로그인되지 않음
-    /// 구글 로그아웃은 결과를 기다리지 않고 UI를 바로 로그인 화면으로 전환
+    /// UI는 구글 로그아웃 결과를 기다리지 않고 바로 로그인 화면으로 전환
     /// </summary>
     public void SignOutGoogleLogin()
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
 
-        SignOutGoogleIfNeeded();
-        BackendLogin.Instance.Logout();
-
+        AccountService.Logout();
         ApplyUiAfterLogout();
     }
 
@@ -397,57 +328,26 @@ public class TitleManager : MonoBehaviour
         }
 
         // 테스트 계정(user1)은 탈퇴 막음
-        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Custom)
+        if (AccountService.IsTestAccount)
         {
             Debug.LogWarning("TitleManager: 테스트 계정은 탈퇴 불가");
-            confirmPopup.ShowAlert("테스트 계정은 탈퇴할 수 없어요");
+            confirmPopup.ShowAlert(TitleMessages.WithdrawTestAccount);
             return;
         }
 
-        confirmPopup.Show(withdrawConfirmMessage, WithdrawAccount);
+        confirmPopup.Show(TitleMessages.WithdrawConfirm, WithdrawAccount);
     }
 
-    // 확인 창에서 확인을 눌렀을 때: 뒤끝 탈퇴 → 구글 로그아웃 → 기기 데이터 초기화 → 로그인 화면
+    // 확인 창에서 확인을 눌렀을 때
     private void WithdrawAccount()
     {
-        // 구글 로그아웃 여부 판단에 필요하므로 탈퇴(기록 삭제) 전에 미리 확인
-        bool wasGoogleLogin = BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google;
-
-        if (!BackendLogin.Instance.WithdrawAccount())
+        if (!AccountService.Withdraw())
         {
-            confirmPopup.ShowAlert(withdrawFailMessage);
+            confirmPopup.ShowAlert(TitleMessages.WithdrawFail);
             return;
         }
 
-        if (wasGoogleLogin)
-            SignOutGoogle();
-
-        GameManager.Instance.ResetAllData();
-
         ApplyUiAfterLogout();
-    }
-
-    // 구글 계정 선택 상태도 해제해야 다음 로그인 때 계정을 다시 고를 수 있음
-    private void SignOutGoogleIfNeeded()
-    {
-        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google)
-            SignOutGoogle();
-    }
-
-    private void SignOutGoogle()
-    {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(GoogleSignOutCallback);
-#endif
-    }
-
-    private void GoogleSignOutCallback(bool isSuccess, string error)
-    {
-        // UI는 이미 전환했으므로 결과만 기록 (메인 스레드가 아닐 수 있어 Unity API 호출 금지)
-        if (isSuccess)
-            Debug.Log("구글 로그아웃 성공");
-        else
-            Debug.LogWarning("구글 로그아웃 에러 응답 발생 : " + error);
     }
 
     private void ApplyUiAfterLogout()
@@ -481,8 +381,7 @@ public class TitleManager : MonoBehaviour
     {
         SyncLocalPlayerNameFromBackend();
 
-        if (writeNamePanel != null)
-            writeNamePanel.SetActive(false);
+        _nicknamePanel.Close();
 
         if (mainButtons != null)
             mainButtons.SetActive(true);
