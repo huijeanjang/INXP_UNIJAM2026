@@ -28,6 +28,12 @@ public class TitleManager : MonoBehaviour
     [SerializeField] private string lobbySceneName = "LobbyScene";
     [SerializeField] private string CutSceneName = "CutScene";
 
+    [SerializeField, Min(1)] private int testLoginTapCount = 7;
+    [SerializeField, Min(0.05f)] private float testLoginTapInterval = 0.5f;
+
+    private int _testLoginTapCounter;
+    private float _lastTestLoginTapTime = float.NegativeInfinity;
+
     private bool _pendingOpenWriteNamePanel;
     private bool _pendingShowMainAfterLogin;
     private bool _pendingApplyUiAfterGoogleSignOut;
@@ -317,8 +323,24 @@ public class TitleManager : MonoBehaviour
             ApplyTitleUiLoggedIn();
     }
 
-    //테스트 로컬 로그인
+    // 테스트 로컬 로그인 (숨김 버튼)
     public void OnTestLoginButton()
+    {
+        float now = Time.unscaledTime;
+        if (now - _lastTestLoginTapTime > testLoginTapInterval)
+            _testLoginTapCounter = 0;
+
+        _lastTestLoginTapTime = now;
+        _testLoginTapCounter++;
+
+        if (_testLoginTapCounter < testLoginTapCount)
+            return;
+
+        _testLoginTapCounter = 0;
+        TestLogin();
+    }
+
+    private void TestLogin()
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
         if (!BackendLogin.Instance.CustomLogin("user1", "1234"))
