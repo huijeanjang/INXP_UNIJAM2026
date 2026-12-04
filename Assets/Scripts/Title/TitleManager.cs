@@ -274,9 +274,43 @@ public class TitleManager : MonoBehaviour
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick); // 버튼 클릭 효과음 재생
         Application.Quit();
     }
-    public void OnResetButton() // 리셋 버튼 클릭
+    public void OnResetButton() // 리셋 버튼 클릭 - 확인 창을 먼저 띄움
     {
+        GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
+
+        if (confirmPopup == null)
+        {
+            Debug.LogWarning("TitleManager: confirmPopup이 인스펙터에 연결되지 않았습니다.");
+            return;
+        }
+
+        confirmPopup.Show(TitleMessages.ResetDataConfirm, ResetPlayData);
+    }
+
+    // 확인 창에서 확인을 눌렀을 때: 서버 점수/랭킹 초기화 → 기기 데이터 초기화 (닉네임, 볼륨 설정은 유지)
+    private void ResetPlayData()
+    {
+        // 서버 초기화가 실패하면 기기 데이터도 건드리지 않음 (서버와 기기 기록이 어긋나지 않도록)
+        if (BackendLogin.IsLoggedIn() && !BackendRank.Instance.ResetMyScores())
+        {
+            confirmPopup.ShowAlert(TitleMessages.ResetDataFail);
+            return;
+        }
+
+        GameData before = GameManager.Instance.GameData;
+        string playerName = before.playerName;
+        float bgmVolume = before.backGroundMusicVolume;
+        float sfxVolume = before.effectSoundVolume;
+
         GameManager.Instance.ResetAllData();
+
+        GameData after = GameManager.Instance.GameData;
+        after.playerName = playerName;
+        after.backGroundMusicVolume = bgmVolume;
+        after.effectSoundVolume = sfxVolume;
+        SaveLoadManager.Instance?.SaveGame();
+
+        confirmPopup.ShowAlert(TitleMessages.ResetDataDone);
     }
 
     public void OnGoogleLoginButton() //구글 로그인 버튼 클릭

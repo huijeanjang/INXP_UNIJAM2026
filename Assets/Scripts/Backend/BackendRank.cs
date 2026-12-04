@@ -255,6 +255,7 @@ public class BackendRank
             string nickname = SafeGetStr(row, "nickname");
             string scoreStr = SafeGetStr(row, scoreKey) ?? SafeGetStr(row, "score");
             int score = int.TryParse(scoreStr, out var s) ? s : 0;
+            if (score < 0) continue; // 기록 없음(-1, 데이터 삭제한 유저 포함)은 랭킹에서 숨김
             list.Add((rank, nickname, score));
         }
         onSuccess?.Invoke(list);
@@ -358,9 +359,58 @@ public class BackendRank
             string nickname = SafeGetStr(row, "nickname");
             string scoreStr = SafeGetStr(row, RankModeScoreColumnName) ?? SafeGetStr(row, "score");
             int score = int.TryParse(scoreStr, out var s) ? s : 0;
+            if (score < 0) continue; // 기록 없음(-1, 데이터 삭제한 유저 포함)은 랭킹에서 숨김
             list.Add((rank, nickname, score));
         }
         onSuccess?.Invoke(list);
+    }
+
+    /// <summary>
+    /// 내 서버 점수(스테이지별 + 랭크모드)를 -1(기록 없음)로 초기화 (플레이 데이터 삭제용)
+    /// 뒤끝 SDK에 랭킹에서 유저를 빼는 API가 없어 점수를 -1로 갱신하고, 랭킹 목록에서 -1은 숨김
+    /// 이미 기록이 없는(-1) 항목은 건너뜀, 하나라도 실패하면 false
+    /// </summary>
+    public bool ResetMyScores()
+    {
+        var bro = Backend.GameData.GetMyData(GameDataTableName, new Where());
+        if (!bro.IsSuccess())
+        {
+            Debug.LogError("[BackendRank] 점수 초기화용 데이터 조회 실패 : " + bro);
+            return false;
+        }
+
+        var rows = bro.FlattenRows();
+        if (rows == null || rows.Count == 0)
+            return true; // 서버에 기록 자체가 없음
+
+        LitJson.JsonData row = rows[0];
+        string rowInDate = row["inDate"].ToString();
+
+        bool allSucceeded = true;
+        for (int i = 0; i < RankUUIDs.Length; i++)
+            allSucceeded &= ResetScoreIfRecorded(row, rowInDate, RankUUIDs[i], GetScoreColumnName(i));
+        allSucceeded &= ResetScoreIfRecorded(row, rowInDate, RankModeRankUUID, RankModeScoreColumnName);
+
+        return allSucceeded;
+    }
+
+    bool ResetScoreIfRecorded(LitJson.JsonData row, string rowInDate, string rankUUID, string scoreColumn)
+    {
+        if (!int.TryParse(SafeGetStr(row, scoreColumn), out int score) || score < 0)
+            return true;
+
+        Param param = new Param();
+        param.Add(scoreColumn, -1);
+
+        var rankBro = Backend.URank.User.UpdateUserScore(rankUUID, GameDataTableName, rowInDate, param);
+        if (!rankBro.IsSuccess())
+        {
+            Debug.LogError($"[BackendRank] {scoreColumn} 점수 초기화 실패 : " + rankBro);
+            return false;
+        }
+
+        Debug.Log($"[BackendRank] {scoreColumn} 점수 초기화 성공 ({score} → -1)");
+        return true;
     }
 
     static string SafeGetStr(LitJson.JsonData data, string key)
