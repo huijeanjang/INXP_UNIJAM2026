@@ -106,7 +106,11 @@ namespace FallingDodge
         public void StartSpawning()
         {
             _elapsed = 0f;
-            _spawnTimer = config != null ? -Mathf.Max(0f, config.InitialSpawnDelay) : 0f;
+            // 첫 웨이브가 InitialSpawnDelay 직후에 나오도록 설정 (Update는 _spawnTimer >= 스폰 간격일 때 스폰하므로,
+            // 간격만큼 미리 채워 두지 않으면 InitialSpawnDelay + BaseSpawnInterval만큼 기다리게 된다)
+            _spawnTimer = config != null
+                ? config.BaseSpawnInterval - Mathf.Max(0f, config.InitialSpawnDelay)
+                : 0f;
             CurrentFallSpeedMultiplier = 1f;
             ResetCollectedItemLimit();
             _isRunning = true;

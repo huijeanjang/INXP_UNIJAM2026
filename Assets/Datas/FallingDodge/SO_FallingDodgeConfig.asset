@@ -21,7 +21,7 @@ MonoBehaviour:
   PoopFallSpeedMax: 7.2
   FallSpeedAcceleration: 0.0125
   MaxFallSpeedMultiplier: 1.8
-  InitialSpawnDelay: 1.5
+  InitialSpawnDelay: 0.3
   BaseSpawnInterval: 0.7
   MinimumSpawnInterval: 0.22
   PoopChanceAtStart: 0.12
