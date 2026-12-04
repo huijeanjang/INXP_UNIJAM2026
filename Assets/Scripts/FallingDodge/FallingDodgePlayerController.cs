@@ -14,6 +14,10 @@ namespace FallingDodge
         [SerializeField] private float maxX = 2.8f;
         [SerializeField] private bool allowKeyboardInEditor = true;
 
+        [Header("공중 부유 연출 (스프라이트만 위아래로 흔듦, 콜라이더는 고정)")]
+        [SerializeField, Min(0f)] private float hoverAmplitude = 0.12f; // 위아래 이동 폭 (스프라이트 로컬 좌표 기준)
+        [SerializeField, Min(0.1f)] private float hoverPeriod = 1.6f;   // 한 번 오르내리는 데 걸리는 시간(초)
+
         public bool IsAnimating { get; private set; }
 
         private bool _canMove;
@@ -30,11 +34,20 @@ namespace FallingDodge
         private float _touchDirection;
         private bool _isFacingLeft;
         private float _moveSpeedMultiplier = 1f;
+        private Transform _hoverVisual;
+        private Vector3 _hoverVisualBaseLocalPosition;
+        private float _hoverTime;
 
         private void Awake()
         {
             _canMove = true;
             _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            // 스프라이트가 자식일 때만 부유 연출 적용 (루트를 흔들면 콜라이더·이동·등장/사망 트윈과 충돌)
+            if (_spriteRenderer != null && _spriteRenderer.transform != transform)
+            {
+                _hoverVisual = _spriteRenderer.transform;
+                _hoverVisualBaseLocalPosition = _hoverVisual.localPosition;
+            }
             _rigidbody2D = GetComponent<Rigidbody2D>();
             _collider2D = GetComponent<Collider2D>();
             _initialPosition = transform.position;
@@ -65,6 +78,7 @@ namespace FallingDodge
             transform.position = _initialPosition + Vector3.down * 6f;
             transform.rotation = _initialRotation;
             transform.localScale = _initialScale;
+            ResetHover();
 
             if (_rigidbody2D != null)
             {
@@ -122,13 +136,16 @@ namespace FallingDodge
 
         private void Update()
         {
-            if (!_canMove)
-            {
-                return;
-            }
-
             if (GameSceneManager.Instance != null &&
                 (GameSceneManager.Instance.IsPaused || GameSceneManager.Instance.IsGameOver))
+            {
+                return; // 일시정지/게임오버 중에는 부유 연출도 그 자리에서 멈춤
+            }
+
+            // 등장 연출·시작 대기 중에도 떠 있는 느낌을 주기 위해 이동 가능 여부와 무관하게 적용
+            UpdateHover();
+
+            if (!_canMove)
             {
                 return;
             }
@@ -144,6 +161,27 @@ namespace FallingDodge
             position.x = Mathf.Clamp(position.x, minX, maxX);
             SpriteFlip(direction);
             transform.position = position;
+        }
+
+        private void UpdateHover()
+        {
+            if (_hoverVisual == null || hoverAmplitude <= 0f)
+            {
+                return;
+            }
+
+            _hoverTime += Time.deltaTime;
+            float offsetY = Mathf.Sin(_hoverTime * (2f * Mathf.PI / hoverPeriod)) * hoverAmplitude;
+            _hoverVisual.localPosition = _hoverVisualBaseLocalPosition + Vector3.up * offsetY;
+        }
+
+        private void ResetHover()
+        {
+            _hoverTime = 0f;
+            if (_hoverVisual != null)
+            {
+                _hoverVisual.localPosition = _hoverVisualBaseLocalPosition;
+            }
         }
 
         private void SpriteFlip(float direction)
