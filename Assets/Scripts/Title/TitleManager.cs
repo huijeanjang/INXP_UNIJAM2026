@@ -38,28 +38,17 @@ public class TitleManager : MonoBehaviour
     private int _testLoginTapCounter;
     private float _lastTestLoginTapTime = float.NegativeInfinity;
 
-    private bool _pendingOpenWriteNamePanel;
-    private bool _pendingShowMainAfterLogin;
-    private bool _pendingApplyUiAfterGoogleSignOut;
+    // 구글 로그인 콜백은 메인 스레드가 아닐 수 있으므로 토큰만 받아두고 Update에서 처리
+    private volatile string _pendingGoogleToken;
 
     private void Update()
     {
-        if (_pendingOpenWriteNamePanel)
+        string googleToken = _pendingGoogleToken;
+        if (googleToken != null)
         {
-            _pendingOpenWriteNamePanel = false;
-            OpenWriteNamePanel();
-        }
-
-        if (_pendingShowMainAfterLogin)
-        {
-            _pendingShowMainAfterLogin = false;
-            ApplyTitleUiLoggedIn();
-        }
-
-        if (_pendingApplyUiAfterGoogleSignOut)
-        {
-            _pendingApplyUiAfterGoogleSignOut = false;
-            ApplyUiAfterGoogleSignOut();
+            _pendingGoogleToken = null;
+            if (BackendLogin.Instance.GoogleFederationLogin(googleToken))
+                OnLoginSucceeded();
         }
     }
 
@@ -85,14 +74,50 @@ public class TitleManager : MonoBehaviour
         while (!Backend.IsInitialized && Time.realtimeSinceStartup < waitUntil)
             yield return null;
 
-        if (Backend.IsInitialized && !BackendLogin.IsLoggedIn())
+        if (BackendLogin.IsLoggedIn())
+        {
+            // 로비 등에서 타이틀로 돌아온 경우: 이미 로그인 상태
+            ApplyLoggedInFlow();
+            yield break;
+        }
+
+        if (Backend.IsInitialized)
         {
             yield return null; // 화면을 먼저 그린 뒤 동기 호출
             if (BackendLogin.Instance.TryAutoLogin())
-                BackendGameData.Instance.EnsureUserDataForCurrentUser();
+            {
+                OnLoginSucceeded(); // 자동 로그인 성공 → 게임 시작 버튼(또는 닉네임 등록)
+                yield break;
+            }
         }
 
-        ApplyInitialTitleUi();
+        ShowLoginButtons(); // 자동 로그인 불가 → 로그인 버튼
+    }
+
+    /// <summary>모든 로그인(구글/테스트/자동) 성공 후 공통 처리</summary>
+    private void OnLoginSucceeded()
+    {
+        BackendGameData.Instance.EnsureUserDataForCurrentUser();
+        ApplyLoggedInFlow();
+    }
+
+    /// <summary>로그인된 상태의 타이틀 UI: 닉네임이 없으면 닉네임 등록, 있으면 게임 시작 버튼</summary>
+    private void ApplyLoggedInFlow()
+    {
+        if (ShouldShowWriteNamePanelAfterLogin())
+        {
+            SetTitleButtonsVisible(main: false, login: false);
+            OpenWriteNamePanel();
+            return;
+        }
+
+        ApplyTitleUiLoggedIn();
+    }
+
+    private void ShowLoginButtons()
+    {
+        CloseWriteNamePanel();
+        SetTitleButtonsVisible(main: false, login: true);
     }
 
     private void SetTitleButtonsVisible(bool main, bool login)
@@ -101,30 +126,6 @@ public class TitleManager : MonoBehaviour
             mainButtons.SetActive(main);
         if (loginButtons != null)
             loginButtons.SetActive(login);
-    }
-
-    private void ApplyInitialTitleUi()
-    {
-        if (!BackendLogin.IsLoggedIn())
-        {
-            if (mainButtons != null)
-                mainButtons.SetActive(false);
-            if (loginButtons != null)
-                loginButtons.SetActive(true);
-            return;
-        }
-
-        if (ShouldShowWriteNamePanelAfterLogin())
-        {
-            if (mainButtons != null)
-                mainButtons.SetActive(false);
-            if (loginButtons != null)
-                loginButtons.SetActive(false);
-            OpenWriteNamePanel();
-            return;
-        }
-
-        ApplyTitleUiLoggedIn();
     }
 
     private void OpenWriteNamePanel()
@@ -312,26 +313,8 @@ public class TitleManager : MonoBehaviour
             return;
         }
 
-        Debug.Log("구글 토큰 : " + token);
-        var bro = Backend.BMember.AuthorizeFederation(token, FederationType.Google);
-        Debug.Log("페데레이션 로그인 결과 : " + bro);
-
-        if (!bro.IsSuccess())
-        {
-            Debug.LogError("뒤끝 구글 페더레이션 로그인 실패: " + bro);
-            return;
-        }
-
-        BackendGameData.Instance.EnsureUserDataForCurrentUser();
-
-        if (ShouldShowWriteNamePanelAfterLogin())
-        {
-            _pendingOpenWriteNamePanel = true;
-        }
-        else
-        {
-            _pendingShowMainAfterLogin = true;
-        }
+        // 실제 뒤끝 로그인은 Update(메인 스레드)에서 처리
+        _pendingGoogleToken = token;
     }
 
     // WriteNamePanel 확인: 닉네임 없으면 등록, 있으면 변경
@@ -373,46 +356,46 @@ public class TitleManager : MonoBehaviour
         if (!BackendLogin.Instance.CustomLogin("user1", "1234"))
             return;
 
-        BackendGameData.Instance.EnsureUserDataForCurrentUser();
-
-        if (ShouldShowWriteNamePanelAfterLogin())
-        {
-            _pendingOpenWriteNamePanel = true;
-        }
-        else
-        {
-            _pendingShowMainAfterLogin = true;
-        }
+        OnLoginSucceeded();
     }
 
+    /// <summary>
+    /// 로그아웃 버튼 (설정창 LogoutButton에 연결됨)
+    /// 뒤끝 로그아웃 + 로그인 종류 기록 삭제 → 다음 실행 시 자동 로그인되지 않음
+    /// 구글 로그아웃은 결과를 기다리지 않고 UI를 바로 로그인 화면으로 전환
+    /// </summary>
     public void SignOutGoogleLogin()
     {
         GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.ButtonClick);
-        TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(GoogleSignOutCallback);
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // 구글 계정 선택 상태도 해제해야 다음 로그인 때 계정을 다시 고를 수 있음
+        if (BackendLogin.GetSavedLoginType() == BackendLogin.LoginType.Google)
+            TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(GoogleSignOutCallback);
+#endif
+
+        BackendLogin.Instance.Logout();
+
+        ApplyUiAfterLogout();
     }
 
     private void GoogleSignOutCallback(bool isSuccess, string error)
     {
-        if (isSuccess == false)
-        {
-            Debug.Log("구글 로그아웃 에러 응답 발생 : " + error);
-            return;
-        }
-
-        Debug.Log("구글 로그아웃 성공");
-        _pendingApplyUiAfterGoogleSignOut = true;
+        // UI는 이미 전환했으므로 결과만 기록 (메인 스레드가 아닐 수 있어 Unity API 호출 금지)
+        if (isSuccess)
+            Debug.Log("구글 로그아웃 성공");
+        else
+            Debug.LogWarning("구글 로그아웃 에러 응답 발생 : " + error);
     }
 
-    private void ApplyUiAfterGoogleSignOut()
+    private void ApplyUiAfterLogout()
     {
         if (settingPanel != null)
             settingPanel.SetActive(false);
+        if (dashboardPanel != null)
+            dashboardPanel.SetActive(false);
 
-        if (mainButtons != null)
-            mainButtons.SetActive(false);
-
-        if (loginButtons != null)
-            loginButtons.SetActive(true);
+        ShowLoginButtons();
     }
 
     private bool ShouldShowWriteNamePanelAfterLogin()

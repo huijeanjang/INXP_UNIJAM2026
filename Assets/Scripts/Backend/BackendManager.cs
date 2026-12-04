@@ -5,6 +5,10 @@ public class BackendManager : MonoBehaviour
 {
     void Start()
     {
+        // 타이틀 씬에 다시 들어올 때 재초기화로 로그인 상태가 흔들리지 않도록 1회만 초기화
+        if (Backend.IsInitialized)
+            return;
+
         var bro = Backend.Initialize(); // 뒤끝 초기화
 
         // 뒤끝 초기화에 대한 응답값

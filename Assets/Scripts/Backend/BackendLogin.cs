@@ -94,7 +94,71 @@ public class BackendLogin
         }
     }
 
-    // 로그인 
+    // 로그인 종류 기록 (자동 로그인 판단용)
+
+    public enum LoginType
+    {
+        None = 0,
+        Google = 1,
+        Custom = 2, // 테스트 로그인
+    }
+
+    private const string LoginTypePrefsKey = "Backend.LastLoginType";
+
+    /// <summary>마지막으로 성공한 로그인 종류를 기기에 저장 (메인 스레드에서 호출)</summary>
+    public static void SaveLoginType(LoginType type)
+    {
+        PlayerPrefs.SetInt(LoginTypePrefsKey, (int)type);
+        PlayerPrefs.Save();
+    }
+
+    public static LoginType GetSavedLoginType()
+    {
+        return (LoginType)PlayerPrefs.GetInt(LoginTypePrefsKey, (int)LoginType.None);
+    }
+
+    public static void ClearSavedLoginType()
+    {
+        PlayerPrefs.DeleteKey(LoginTypePrefsKey);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>
+    /// 구글 토큰으로 뒤끝 페더레이션 로그인, 성공 시 로그인 종류를 Google로 기록 (메인 스레드에서 호출)
+    /// </summary>
+    public bool GoogleFederationLogin(string googleToken)
+    {
+        var bro = Backend.BMember.AuthorizeFederation(googleToken, FederationType.Google);
+        if (!bro.IsSuccess())
+        {
+            Debug.LogError("[BackendLogin] 뒤끝 구글 페더레이션 로그인 실패 : " + bro);
+            return false;
+        }
+
+        Debug.Log("[BackendLogin] 뒤끝 구글 페더레이션 로그인 성공 : " + bro);
+        SaveLoginType(LoginType.Google);
+        return true;
+    }
+
+    /// <summary>
+    /// 뒤끝 로그아웃 - 저장된 토큰과 로그인 종류 기록을 지워 다음 실행 시 자동 로그인 방지
+    /// 서버 요청이 실패해도 로그인 종류 기록은 지우므로 자동 로그인은 막힘
+    /// </summary>
+    public void Logout()
+    {
+        ClearSavedLoginType();
+
+        if (!IsLoggedIn())
+            return;
+
+        var bro = Backend.BMember.Logout();
+        if (bro.IsSuccess())
+            Debug.Log("[BackendLogin] 로그아웃 성공 : " + bro);
+        else
+            Debug.LogWarning("[BackendLogin] 로그아웃 요청 실패 (로컬 기록은 삭제함) : " + bro);
+    }
+
+    // 로그인 (테스트용 커스텀 계정) — 자동 로그인 대상이 아니도록 Custom으로 기록
     public bool CustomLogin(string id, string pw)
     {
         Debug.Log("로그인을 요청합니다.");
@@ -104,6 +168,7 @@ public class BackendLogin
         if (bro.IsSuccess())
         {
             Debug.Log("로그인이 성공했습니다. : " + bro);
+            SaveLoginType(LoginType.Custom);
             return true;
         }
 
@@ -126,6 +191,13 @@ public class BackendLogin
 
         if (IsLoggedIn())
             return true;
+
+        // 커스텀(테스트) 로그인도 SDK가 토큰을 저장하므로, 마지막 로그인이 구글일 때만 자동 로그인
+        if (GetSavedLoginType() != LoginType.Google)
+        {
+            Debug.Log("[BackendLogin] 마지막 로그인이 구글이 아니라 자동 로그인을 건너뜁니다.");
+            return false;
+        }
 
         var bro = Backend.BMember.LoginWithTheBackendToken();
         if (bro.IsSuccess())
