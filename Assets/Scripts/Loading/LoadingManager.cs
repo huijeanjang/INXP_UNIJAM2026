@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class LoadingManager : MonoBehaviour
 {
     private const int LoadingCanvasSortingOrder = 32767;
-    private const float MaxFadeStepPerFrame = 0.05f;
 
     [SerializeField] private Image progressBar;
     [SerializeField] private TextMeshProUGUI progressText;
@@ -99,27 +98,25 @@ public class LoadingManager : MonoBehaviour
         op.allowSceneActivation = false;
         sceneLoaded = false;
 
+        SetProgress(0f);
+
         while (!op.isDone)
         {
-            float progress = Mathf.Clamp01(op.progress / 0.9f);
+            float loadProgress = Mathf.Clamp01(op.progress / 0.9f);
+            float elapsed = Time.unscaledTime - startedAt;
+            // 실제 로딩은 금방 90%에 도달하므로, 최소 로딩 시간에 맞춰 바가 차오르도록 시간 비율과 비교해 작은 값을 표시한다
+            float timeProgress = minimumLoadingDuration > 0f ? Mathf.Clamp01(elapsed / minimumLoadingDuration) : 1f;
+            SetProgress(Mathf.Min(loadProgress, timeProgress));
 
-            if (progressBar != null) progressBar.fillAmount = progress;
-
-            SetProgressLabel($"{progress * 100f:0}%");
-
-            if (op.progress >= 0.9f)
+            if (op.progress >= 0.9f && elapsed >= minimumLoadingDuration)
             {
-                float remainingTime = minimumLoadingDuration - (Time.unscaledTime - startedAt);
-                if (remainingTime > 0f)
-                {
-                    yield return new WaitForSecondsRealtime(remainingTime);
-                }
-
                 op.allowSceneActivation = true;
             }
 
             yield return null;
         }
+
+        SetProgress(1f);
 
         while (!sceneLoaded)
         {
@@ -201,6 +198,25 @@ public class LoadingManager : MonoBehaviour
         }
     }
 
+    private void SetProgress(float progress)
+    {
+        if (progressBar != null)
+        {
+            if (progressBar.type == Image.Type.Filled)
+            {
+                progressBar.fillAmount = progress;
+            }
+            else
+            {
+                // Sliced 등 일반 이미지는 가로 앵커로 길이를 조절해 둥근 양 끝 모양을 유지한다
+                RectTransform fillRect = progressBar.rectTransform;
+                fillRect.anchorMax = new Vector2(progress, fillRect.anchorMax.y);
+            }
+        }
+
+        SetProgressLabel($"{progress * 100f:0}%");
+    }
+
     private void SetProgressLabel(string value)
     {
         if (progressText != null)
@@ -245,8 +261,7 @@ public class LoadingManager : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            // 씬 전환 직후 프레임이 길게 멈추면 페이드가 한 프레임에 끝나 화면이 툭 바뀌므로 한 프레임에 반영하는 시간에 상한을 둔다
-            elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxFadeStepPerFrame);
+            elapsed += Time.unscaledDeltaTime;
             target.alpha = Mathf.Lerp(from, to, elapsed / duration);
             yield return null;
         }
