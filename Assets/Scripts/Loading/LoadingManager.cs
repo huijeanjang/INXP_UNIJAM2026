@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class LoadingManager : MonoBehaviour
 {
     private const int LoadingCanvasSortingOrder = 32767;
+    private const float MaxFadeStepPerFrame = 0.05f;
 
     [SerializeField] private Image progressBar;
     [SerializeField] private TextMeshProUGUI progressText;
@@ -244,7 +245,8 @@ public class LoadingManager : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            // 씬 전환 직후 프레임이 길게 멈추면 페이드가 한 프레임에 끝나 화면이 툭 바뀌므로 한 프레임에 반영하는 시간에 상한을 둔다
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxFadeStepPerFrame);
             target.alpha = Mathf.Lerp(from, to, elapsed / duration);
             yield return null;
         }
