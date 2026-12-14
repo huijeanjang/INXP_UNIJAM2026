@@ -26,6 +26,16 @@ public class ItemQueueManager : MonoBehaviour
     public int ItemCount => _itemQueue.Count;
 
     /// <summary>
+    /// 큐 최대 크기 (보드 칸 수)
+    /// </summary>
+    public int MaxQueueSize => maxQueueSize;
+
+    /// <summary>
+    /// 앞으로 더 쌓을 수 있는 아이템 개수
+    /// </summary>
+    public int RemainingCapacity => Mathf.Max(0, maxQueueSize - _itemQueue.Count);
+
+    /// <summary>
     /// 경고 패널 표시 이벤트 (외부에서 구독 가능)
     /// </summary>
     public event System.Action OnWarningThresholdReached;

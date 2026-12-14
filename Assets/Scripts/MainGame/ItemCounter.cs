@@ -35,8 +35,10 @@ public class ItemCounter : MonoBehaviour
 
     private void Refresh(bool blink)
     {
-        int queued = (ItemQueueManager.Instance != null) ? ItemQueueManager.Instance.ItemCount : 0;
-        int remaining = Mathf.Max(0, totalCells - queued);
+        var queueManager = ItemQueueManager.Instance;
+        int queued = (queueManager != null) ? queueManager.ItemCount : 0;
+        // 매니저가 있으면 실제 최대치 기준, 없으면 인스펙터 값으로 표기
+        int remaining = (queueManager != null) ? queueManager.RemainingCapacity : Mathf.Max(0, totalCells - queued);
         if (countText != null) countText.text = remaining.ToString();
 
         // 큐가 늘었을 때(= 아이템을 먹었을 때)만 깜박임. 보드 채우기로 줄 땐 제외.

@@ -417,6 +417,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 103432451131234284, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 103432451131234284, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 106184914633773842, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -668,6 +676,10 @@ PrefabInstance:
     - target: {fileID: 1505826178236901210, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
       propertyPath: m_Name
       value: GameSceneManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 1568253752751300276, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1583271770272752796, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1384,6 +1396,14 @@ PrefabInstance:
     - target: {fileID: 5734732374629371521, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5981588514171030365, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -1072
+      objectReference: {fileID: 0}
+    - target: {fileID: 5981588514171030365, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 234
       objectReference: {fileID: 0}
     - target: {fileID: 6014094947656319596, guid: 8f6cc4c0a278f460c9b4d8297a6951c5, type: 3}
       propertyPath: m_AnchorMax.y

@@ -569,7 +569,7 @@ GameObject:
   - component: {fileID: 466654807919978588}
   - component: {fileID: 3034314243409108008}
   m_Layer: 5
-  m_Name: Image (1)
+  m_Name: WarningFullB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -649,7 +649,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2845613566331108731
 RectTransform:
   m_ObjectHideFlags: 0
@@ -662,6 +662,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8307161263023990277}
   - {fileID: 333257637011372775}
   - {fileID: 1900323201506521787}
   m_Father: {fileID: 1361339744543175127}
@@ -701,6 +702,81 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
   m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &6158512458648109217
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8307161263023990277}
+  - component: {fileID: 2307194641267858724}
+  - component: {fileID: 7543995855856006495}
+  m_Layer: 5
+  m_Name: Warning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8307161263023990277
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6158512458648109217}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2845613566331108731}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 185}
+  m_SizeDelta: {x: 1859.7212, y: 261.9607}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2307194641267858724
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6158512458648109217}
+  m_CullTransparentMesh: 1
+--- !u!114 &7543995855856006495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6158512458648109217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.5882353}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 4796952069812619823, guid: db5d023be9de80547bfd681f9c002a50, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -933,7 +1009,7 @@ GameObject:
   - component: {fileID: 1672560500067225918}
   - component: {fileID: 4395405773569156025}
   m_Layer: 5
-  m_Name: Image
+  m_Name: WarningFullA
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2179,7 +2255,12 @@ MonoBehaviour:
   alarm: {fileID: 4592511789578383625}
   DashboardPanel: {fileID: 569158171721695955}
   starRating: {fileID: 1508471544649575635}
-  clearAlarmText: "\uACFC\uAC70\uC5D0\uC11C \uC120\uBB3C\uC744 \uC794\uB729 \uBAA8\uC558\uC5B4\uC694!"
+  clearAlarmFormat: "\uC544\uC2F8! {0} \uCD94\uC5B5\uC744 \uCDA9\uBD84\uD788 \uBAA8\uC558\uC5B4\uC694!"
+  stageEraNames:
+  - "\uC5B4\uB9B0\uC2DC\uC808"
+  - "\uD559\uCC3D\uC2DC\uC808"
+  - "\uB300\uD559\uC2DC\uC808"
+  - "\uC2E0\uC785\uC2DC\uC808"
   failAlarmText: "\uC2E4\uD328 \uD14D\uC2A4\uD2B8(\uC784\uC2DC)"
   CutSceneName: CutScene
   LobbySceneName: LobbyScene
@@ -2202,8 +2283,18 @@ MonoBehaviour:
   warningPanel: {fileID: 6106171952554447466}
   warningImage1: {fileID: 7816956722102839023}
   warningImage2: {fileID: 5142325797680500069}
-  warningFadeDuration: 2
-  warningDisplayDuration: 1
+  warningFadeDuration: 0.7
+  warningDisplayDuration: 0.2
+  noticeImage: {fileID: 7543995855856006495}
+  noticeSteps:
+  - threshold: 20
+    sprite: {fileID: 4796952069812619823, guid: db5d023be9de80547bfd681f9c002a50, type: 3}
+  - threshold: 10
+    sprite: {fileID: -4733217030638260033, guid: 0c7eaa4c36790144db3a3b515fa02a08, type: 3}
+  noticePopDuration: 0.2
+  noticeDisplayDuration: 1.5
+  noticeFadeDuration: 0.4
+  noticePopStartScale: 0.8
 --- !u!224 &6888931667582226898 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1169099031743730485, guid: 22d977e26b20444da9e9aad59f3717d6, type: 3}
