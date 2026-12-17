@@ -1341,9 +1341,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1175842518}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -220, y: -140}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 745, y: 355}
   m_SizeDelta: {x: 260, y: 156}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &216032915
@@ -2698,9 +2698,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2141442066}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -220, y: -140}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 745, y: 355}
   m_SizeDelta: {x: 260, y: 156}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &658310399
@@ -4108,7 +4108,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2094533417945719754, guid: 2a5e515caa9174d27bdfc9d641a4adcf, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7f59dfd1c6c334d9ea26473a8929d1df, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4177,6 +4177,26 @@ PrefabInstance:
     - target: {fileID: 2053987164435684865, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4994178239232944583, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4283256635
+      objectReference: {fileID: 0}
+    - target: {fileID: 4994178239232944583, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7719716800302603901, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4283256635
+      objectReference: {fileID: 0}
+    - target: {fileID: 7719716800302603901, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8031639423715438841, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4283256635
       objectReference: {fileID: 0}
     - target: {fileID: 8031639423715438841, guid: 6d658f40508974d1ca11998c602e59c0, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -6370,8 +6390,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -802, y: 371.28}
-  m_SizeDelta: {x: 161.1315, y: 159.7368}
+  m_AnchoredPosition: {x: -748.1, y: 355}
+  m_SizeDelta: {x: 260, y: 172}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2084878510
 MonoBehaviour:
@@ -6449,7 +6469,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2727888518cec134baee411a1dfcff26, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4504ff833ed774e1195633306ad48ff5, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6530,7 +6550,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2094533417945719754, guid: 2a5e515caa9174d27bdfc9d641a4adcf, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7f59dfd1c6c334d9ea26473a8929d1df, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
