@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 using System.Linq;
 using BackEnd;
 
@@ -21,6 +22,11 @@ public class TitleManager : MonoBehaviour
     [Header("Title flow")]
     public GameObject mainButtons;
     public GameObject loginButtons;
+
+    [Header("Background")] // 연결 필요
+    [SerializeField] private Image backgroundImage;          // 타이틀 배경 Image (Img_Background_Main_0)
+    [SerializeField] private Sprite defaultBackgroundSprite; // 1. 기본 배경
+    [SerializeField] private Sprite clearedBackgroundSprite; // 2. 모든 스테이지 클리어 후 배경
 
     [Header("Text")]
     public TextMeshProUGUI dashboardText;
@@ -64,8 +70,24 @@ public class TitleManager : MonoBehaviour
         _nicknamePanel.Close();
         GameManager.Instance.soundManager.PlayBGM(SoundManager.BGM.Title);
         GameManager.Instance.currentStageNum = -1; // 타이틀 진입 시 스테이지 번호 초기화
+        ApplyTitleBackground();
 
         StartCoroutine(CoApplyInitialTitleUi());
+    }
+
+    /// <summary>모든 스테이지 클리어(랭크모드 해금) 여부에 따라 타이틀 배경 교체</summary>
+    private void ApplyTitleBackground()
+    {
+        if (backgroundImage == null)
+        {
+            Debug.LogWarning("TitleManager: backgroundImage가 인스펙터에 연결되지 않았습니다.");
+            return;
+        }
+
+        bool allCleared = GameManager.Instance.GameData.rankModeUnlocked;
+        Sprite target = allCleared ? clearedBackgroundSprite : defaultBackgroundSprite;
+        if (target != null)
+            backgroundImage.sprite = target;
     }
 
     private IEnumerator CoApplyInitialTitleUi()
@@ -73,6 +95,9 @@ public class TitleManager : MonoBehaviour
         // 자동 로그인 확인 중에는 로그인/메인 버튼 모두 숨김
         SetTitleButtonsVisible(main: false, login: false);
         yield return null;
+
+        // 게임 최초 실행 시 SaveLoadManager.Start()의 로드가 이 Start보다 늦을 수 있어 한 프레임 뒤 다시 적용
+        ApplyTitleBackground();
 
         // 타임아웃 시간 동안 대기
         float waitUntil = Time.realtimeSinceStartup + backendInitTimeout;
@@ -310,6 +335,7 @@ public class TitleManager : MonoBehaviour
         after.effectSoundVolume = sfxVolume;
         SaveLoadManager.Instance?.SaveGame();
 
+        ApplyTitleBackground(); // 초기화로 해금이 풀렸으므로 기본 배경으로 복귀
         confirmPopup.ShowAlert(TitleMessages.ResetDataDone);
     }
 

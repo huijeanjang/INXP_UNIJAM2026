@@ -372,6 +372,9 @@ MonoBehaviour:
   writeNameCloseButton: {fileID: 0}
   mainButtons: {fileID: 7128505736241273253}
   loginButtons: {fileID: 2872409116497124984}
+  backgroundImage: {fileID: 636762775}
+  defaultBackgroundSprite: {fileID: 21300000, guid: 391be16271baf42a5bfc60c880cafa43, type: 3}
+  clearedBackgroundSprite: {fileID: 21300000, guid: c474849dc801b482982d935edd578d89, type: 3}
   dashboardText: {fileID: 904306852}
   lobbySceneName: LobbyScene
   CutSceneName: CutScene
