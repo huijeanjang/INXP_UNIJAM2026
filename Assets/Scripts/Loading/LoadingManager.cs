@@ -24,10 +24,16 @@ public class LoadingManager : MonoBehaviour
     [SerializeField]
     private string[] tips =
     {
-        "카세트 테이프를 모아 다음 스테이지를 해금하세요.",
-        "미니게임 전환 직후에는 입력을 조금만 천천히 해보세요.",
-        "점수가 높을수록 다음 스테이지 개방이 빨라집니다.",
+        "잊어버린 추억을 모으는 중...",
+        "토끼 인형이 당신에게 날아가는 중...",
+        "지금까지의 기억을 더듬는 중...",
+        "추억 아이템을 포장하는 중...",
+        "과거와 현재를 오가는 중...",
+        "토끼 인형과 놀았던 기억을 떠올리는 중...",
     };
+
+    // 로딩 화면은 매번 새로 생성되므로, 직전 문구를 기억하려면 static이어야 한다
+    private static int lastTipIndex = -1;
 
     private bool sceneLoaded;
 
@@ -62,14 +68,7 @@ public class LoadingManager : MonoBehaviour
             yield break;
         }
 
-        if (tipText != null && tips != null && tips.Length > 0)
-        {
-            SetTipLabel(tips[Random.Range(0, tips.Length)]);
-        }
-        else if (legacyTipText != null && tips != null && tips.Length > 0)
-        {
-            SetTipLabel(tips[Random.Range(0, tips.Length)]);
-        }
+        ShowRandomTip();
 
         CanvasGroup preloadedOverlay = SceneLoader.TakePreloadOverlay();
         if (preloadedOverlay != null)
@@ -228,6 +227,26 @@ public class LoadingManager : MonoBehaviour
         {
             legacyProgressText.text = value;
         }
+    }
+
+    /// <summary>
+    /// 로딩 문구를 무작위로 표시합니다. 직전에 나온 문구는 연속으로 뽑지 않습니다.
+    /// </summary>
+    private void ShowRandomTip()
+    {
+        if (tips == null || tips.Length == 0)
+        {
+            return;
+        }
+
+        int index = Random.Range(0, tips.Length);
+        if (tips.Length > 1 && index == lastTipIndex)
+        {
+            index = (index + Random.Range(1, tips.Length)) % tips.Length;
+        }
+
+        lastTipIndex = index;
+        SetTipLabel(tips[index]);
     }
 
     private void SetTipLabel(string value)
