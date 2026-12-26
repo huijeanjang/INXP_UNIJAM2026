@@ -1204,6 +1204,14 @@ MonoBehaviour:
   - {fileID: 171797031}
   unlockedSprite: {fileID: 21300000, guid: 6291315a5c1664673b69d8222a248bdf, type: 3}
   lockedSprite: {fileID: 21300000, guid: d9361ba05a2dd46f9ae1d0fb6d8829f0, type: 3}
+  curtainImage: {fileID: 1517675990}
+  curtainPosX:
+  - 0
+  - 300
+  - 700
+  - 1100
+  - 1350
+  curtainMoveDuration: 2
   descriptionPanel: {fileID: 2086635479}
   titleText: {fileID: 565393813}
   titles:
@@ -2905,7 +2913,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1517675989
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2939,7 +2947,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:

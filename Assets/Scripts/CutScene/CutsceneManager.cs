@@ -16,6 +16,9 @@ public class CutsceneManager : MonoBehaviour
 
     [SerializeField] private CutscenePlayer player;
 
+    [Header("BGM")]
+    [SerializeField] private float bgmFadeInDuration = 2f; // 컷씬 첫 BGM 페이드 인 시간 (0이면 바로 재생)
+
     private void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
@@ -31,7 +34,7 @@ public class CutsceneManager : MonoBehaviour
         // 인트로(0번)는 아이템 컷씬 없으므로 스킵
         if (stageIndex == -1 || itemCutsceneDatas[stageIndex] == null)
         {
-            PlayStageCutscene(stageIndex);
+            PlayStageCutscene(stageIndex, fadeInBGM: true);
         }
         else
         {
@@ -42,15 +45,18 @@ public class CutsceneManager : MonoBehaviour
     private void PlayItemCutscene(int stageIndex)
     {
         itemCutsceneBG.SetActive(true); // 아이템 컷씬 배경 활성화
-        GameManager.Instance.soundManager.PlayBGM(itemCutsceneDatas[stageIndex].targetBGM);
+        GameManager.Instance.soundManager.PlayBGMFadeIn(itemCutsceneDatas[stageIndex].targetBGM, bgmFadeInDuration); // 컷씬 첫 BGM은 페이드 인
         CustomLog.Info("아이템 컷씬 스테이지: " + stageIndex + " 재생 BGM: " + itemCutsceneDatas[stageIndex].targetBGM);
         player.Play(itemCutsceneDatas[stageIndex].frames, () => PlayStageCutscene(stageIndex), isItemCutscene: true);
     }
 
-    public void PlayStageCutscene(int stageIndex)
+    public void PlayStageCutscene(int stageIndex, bool fadeInBGM = false)
     {
         itemCutsceneBG.SetActive(false); // 아이템 컷씬 배경 비활성화
-        GameManager.Instance.soundManager.PlayBGM(cutsceneDatas[stageIndex + 1].targetBGM);
+        if (fadeInBGM)
+            GameManager.Instance.soundManager.PlayBGMFadeIn(cutsceneDatas[stageIndex + 1].targetBGM, bgmFadeInDuration); // 컷씬 첫 BGM은 페이드 인
+        else
+            GameManager.Instance.soundManager.PlayBGM(cutsceneDatas[stageIndex + 1].targetBGM);
         CustomLog.Info("재생되는 컷: " + cutsceneDatas[stageIndex + 1].name + " 재생 BGM: " + cutsceneDatas[stageIndex + 1].targetBGM);
 
         var data = cutsceneDatas[stageIndex + 1]; // stageIndex는 0부터 시작하므로 +1 (0번 컷씬은 인트로)

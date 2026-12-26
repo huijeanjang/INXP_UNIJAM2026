@@ -848,6 +848,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b250eafd40b1a4c5f804f9a23341c71e, type: 2}
   - {fileID: 11400000, guid: 8b264c58744e14979a380f4dd1932c44, type: 2}
   player: {fileID: 332083811}
+  bgmFadeInDuration: 3
 --- !u!4 &798580507
 Transform:
   m_ObjectHideFlags: 0
@@ -1462,7 +1463,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.03, g: 0.05, b: 0.08, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

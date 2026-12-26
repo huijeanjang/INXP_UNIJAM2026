@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using DG.Tweening;
 
 public class ReViewManager : MonoBehaviour
 {
@@ -16,6 +17,12 @@ public class ReViewManager : MonoBehaviour
     [SerializeField] private Sprite unlockedSprite; // 해금 스프라이트 (모든 버튼 공통)
     [SerializeField] private Sprite lockedSprite;   // 미해금 스프라이트 (모든 버튼 공통)
 
+    [Header("Curtain (해금 단계만큼 이동)")]
+    [SerializeField] private Image curtainImage;              // 커튼 이미지 참조
+    [Tooltip("단계별 커튼 x 위치. 0: 기본, 1~3: 스테이지 2~4 해금, 4: 마지막 스테이지 클리어(랭크모드 해금)")]
+    [SerializeField] private float[] curtainPosX = { 0f, 300f, 700f, 1100f, 1350f };
+    [SerializeField] private float curtainMoveDuration = 2f;  // 이동 시간
+
     [Header("Description Popup")]
     [SerializeField] private GameObject descriptionPanel; // 설명 팝업 패널
     [SerializeField] private TMP_Text titleText;          // 제목(스테이지 이름) 텍스트
@@ -29,6 +36,7 @@ public class ReViewManager : MonoBehaviour
     [SerializeField, TextArea(3, 8)] private string[] summaries = new string[1 + GameData.StageCount];
 
     private int _selectedStageIndex; // 팝업에서 "보기" 누르면 재생할 스테이지 번호
+    private Tween _curtainTween;
 
     void Start()
     {
@@ -37,6 +45,40 @@ public class ReViewManager : MonoBehaviour
         descriptionPanel.SetActive(false); // 설명 팝업 초기화 - 숨김
 
         InitializeCutSceneButtons();
+        AdjustCurtainImagePosition(); // 커튼 이미지 위치 조정
+    }
+
+    private void OnDestroy()
+    {
+        _curtainTween?.Kill();
+    }
+
+    /// <summary>
+    /// 진입 시 커튼을 해금된 스테이지 수만큼 이동 (LobbyManager와 동일한 연출)
+    /// </summary>
+    private void AdjustCurtainImagePosition()
+    {
+        if (curtainImage == null) return;
+
+        curtainImage.rectTransform.anchoredPosition = Vector2.zero; // 커튼 초기 위치
+
+        // 해금 단계 계산: 연속으로 해금된 스테이지 수(0번 제외) + 모든 스테이지 해금 후 랭크모드 해금 시 1단계 추가
+        var gameData = GameManager.Instance.GameData;
+        int step = 0;
+        bool allStagesUnlocked = true;
+        for (int i = 1; i < gameData.stageUnlocked.Count; i++) // 0번 스테이지는 기본 해금이므로 제외
+        {
+            if (!gameData.stageUnlocked[i]) { allStagesUnlocked = false; break; }
+            step++;
+        }
+        if (allStagesUnlocked && gameData.rankModeUnlocked) step++; // 마지막 스테이지 클리어 단계
+
+        if (curtainPosX == null || curtainPosX.Length == 0) return;
+        step = Mathf.Clamp(step, 0, curtainPosX.Length - 1);
+        Vector2 targetPos = new Vector2(curtainPosX[step], 0f);
+
+        _curtainTween?.Kill();
+        _curtainTween = curtainImage.rectTransform.DOAnchorPos(targetPos, curtainMoveDuration).SetEase(Ease.OutExpo);
     }
     private void InitializeCutSceneButtons()
     {

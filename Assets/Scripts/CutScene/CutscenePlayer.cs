@@ -331,10 +331,10 @@ public class CutscenePlayer : MonoBehaviour
         _isPlaying = false;
         HideCursor();
         _seq?.Kill();
-        foreach (var img in moveImagePool)
-            img.gameObject.SetActive(false);
         _frames = null; // 종료 상태 표시 (Skip 중복 호출 방지)
-        gameObject.SetActive(false);
+        // 화면은 끄지 않고 마지막 컷을 유지한다.
+        // 다음 컷씬이 있으면 Play()가 화면을 다시 세팅하고, 없으면 로딩 오버레이가 이 화면 위로 덮인다.
+        // (여기서 끄면 오버레이 페이드 동안 카메라 배경색이 노출됨)
 
         var onComplete = _onComplete;
         _onComplete = null; // 콜백은 한 번만 호출

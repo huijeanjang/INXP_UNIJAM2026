@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Audio;
+using DG.Tweening;
 public class SoundManager : MonoBehaviour
 {
     [Header("Sound Players")]
@@ -7,6 +8,7 @@ public class SoundManager : MonoBehaviour
     public AudioSource[] sfxPlayers = new AudioSource[10]; // 효과음을 재생하기 위한 오디오소스 (동시재생을 위해 배열로 구현)
 
     private float[] sfxPlayStartTime = new float[10];  // 효과음 재생 시간 기록
+    private Tween bgmFadeTween;                         // BGM 페이드 트윈
     public GameObject soundmanager;
 
     [Header("Audio Clips")]
@@ -72,11 +74,39 @@ public class SoundManager : MonoBehaviour
 
     public void PlayBGM(AudioClip bgmclip = null)
     {
+        KillBGMFade();
         if (bgmclip != null)
         {
             bgmPlayer.clip = bgmclip;
         }
         bgmPlayer.Play();
+    }
+
+    // BGM 페이드 인 재생 (볼륨 0 → 설정 볼륨)
+    public void PlayBGMFadeIn(BGM bgm, float duration)
+    {
+        PlayBGMFadeIn(bgmSound[(int)bgm], duration);
+    }
+
+    public void PlayBGMFadeIn(AudioClip bgmclip, float duration)
+    {
+        float targetVolume = GameManager.Instance?.GameData != null
+            ? GameManager.Instance.GameData.backGroundMusicVolume
+            : bgmPlayer.volume;
+
+        PlayBGM(bgmclip);
+        if (duration <= 0f) { bgmPlayer.volume = targetVolume; return; }
+
+        bgmPlayer.volume = 0f;
+        bgmFadeTween = bgmPlayer.DOFade(targetVolume, duration)
+            .SetUpdate(true) // timeScale 영향 X
+            .OnComplete(() => bgmFadeTween = null);
+    }
+
+    private void KillBGMFade()
+    {
+        bgmFadeTween?.Kill();
+        bgmFadeTween = null;
     }
 
     public void StopBGM() => bgmPlayer.Stop();
@@ -162,6 +192,7 @@ public class SoundManager : MonoBehaviour
     {
         if (GameManager.Instance?.GameData == null) return;
 
+        KillBGMFade(); // 페이드 중 볼륨 변경 시 설정값 우선
         bgmPlayer.volume = GameManager.Instance.GameData.backGroundMusicVolume;
         for (int i = 0; i < sfxPlayers.Length; i++)
         {
