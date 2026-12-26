@@ -452,6 +452,12 @@ public class GameSceneManager : MonoBehaviour
 
         OnGameChanged?.Invoke();
 
+        // 전환 효과음 (글리치 시작과 동시에 재생)
+        if (GameManager.Instance != null && GameManager.Instance.soundManager != null)
+        {
+            GameManager.Instance.soundManager.PlaySFX(SoundManager.SFX.Transition);
+        }
+
         // -----------------------------------------------------------
         // 1. 전환 시작 연출 (화면 암전 + 글리치 시작)
         // -----------------------------------------------------------

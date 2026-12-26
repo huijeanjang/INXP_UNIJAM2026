@@ -223,13 +223,8 @@ MonoBehaviour:
     rankModeHighScore: -1
     stageUnlocked: 01000000
     rankModeUnlocked: 0
+    rankModeUnlockPopupShown: 0
     stageHighScore: ffffffffffffffffffffffffffffffff
-    playLogs: []
-  stageDatas:
-  - {fileID: 11400000, guid: 856c78647419048f2a79624489a9e11e, type: 2}
-  - {fileID: 11400000, guid: 34a6cd72a3275416fa7e5bb2f1dd97ae, type: 2}
-  - {fileID: 11400000, guid: 5341c34a490a34ce89ab9855c9db9d78, type: 2}
-  - {fileID: 11400000, guid: 003518beaa0ca4b6fb46dc090f21d596, type: 2}
   stageConfigurations:
   - stageIndex: 0
     presentGamePrefab: {fileID: 3197806630729347418, guid: 6b80ed92a2d9d07418430d0d8c054ad8, type: 3}
@@ -259,6 +254,11 @@ MonoBehaviour:
     pastGamePrefab: {fileID: 746714830457462777, guid: 822c156e683a2614ea0ab064d74b188e, type: 3}
     pastUIPrefab: {fileID: 7719777051673780459, guid: a1299672273fa4127b1ce38f62ced0eb, type: 3}
     pastBgm: 2
+  stageDatas:
+  - {fileID: 11400000, guid: 856c78647419048f2a79624489a9e11e, type: 2}
+  - {fileID: 11400000, guid: 34a6cd72a3275416fa7e5bb2f1dd97ae, type: 2}
+  - {fileID: 11400000, guid: 5341c34a490a34ce89ab9855c9db9d78, type: 2}
+  - {fileID: 11400000, guid: 003518beaa0ca4b6fb46dc090f21d596, type: 2}
   currentStageNum: -1
   nextSceneAfterCutscene: MainScene
 --- !u!114 &5436117776501464640
@@ -299,6 +299,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: fdaf1b233546c4e5299aeac52993d83f, type: 3}
   - {fileID: 8300000, guid: 5452e5804c3dddf45aa385ca80cb8fd0, type: 3}
   - {fileID: 8300000, guid: 4584178f2e70e1e449facd2e12385a6c, type: 3}
+  - {fileID: 8300000, guid: 9ad7fbc9ab1c43545ba14eb88e6697ec, type: 3}
   bgmMixerGroup: {fileID: -3063609986046794745, guid: 98a2ec170138f408d828275ca83965b7, type: 2}
   sfxMixerGroup: {fileID: 5995779450726688751, guid: 98a2ec170138f408d828275ca83965b7, type: 2}
 --- !u!114 &3378346641766448011
