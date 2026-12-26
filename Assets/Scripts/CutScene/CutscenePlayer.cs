@@ -21,6 +21,10 @@ public class CutscenePlayer : MonoBehaviour
     [Header("스킵 버튼 (현재 컷씬 하나를 통째로 건너뜀)")]
     [SerializeField] private Button skipButton;
 
+    [Header("스킵 버튼 색상")]
+    [SerializeField] private Color skipColorStage = new Color32(54, 65, 64, 255);   // 스테이지 컷씬
+    [SerializeField] private Color skipColorItem = new Color32(209, 209, 209, 255); // 아이템 컷씬
+
     private CutsceneFrame[] _frames;
     private int _index;
     private bool _isPlaying;
@@ -29,6 +33,7 @@ public class CutscenePlayer : MonoBehaviour
     private Tween _cursorTween;
     private Tween _bounceTween;
     private Vector2? _itemBGDefaultPos; // 씬에 배치된 ItemBG 기본 위치
+    private bool _isItemCutscene; // 현재 재생 중인 컷씬이 아이템 컷씬인지
     private int _skipFrame = -1; // 스킵한 프레임 번호 (같은 프레임의 탭 입력 무시용)
 
     private void Awake()
@@ -37,8 +42,9 @@ public class CutscenePlayer : MonoBehaviour
             skipButton.onClick.AddListener(Skip);
     }
 
-    public void Play(CutsceneFrame[] frames, System.Action onComplete)
+    public void Play(CutsceneFrame[] frames, System.Action onComplete, bool isItemCutscene = false)
     {
+        _isItemCutscene = isItemCutscene;
         _frames = frames;
         _index = 0;
         _onComplete = onComplete;
@@ -81,6 +87,7 @@ public class CutscenePlayer : MonoBehaviour
     private void ShowFrame(int index)
     {
         var frame = _frames[index];
+        ApplySkipButtonColor(_isItemCutscene && index > 0); // 아이템 컷씬이라도 첫 컷은 스테이지 색
         HideCursor();
         _seq?.Kill();
 
@@ -299,6 +306,13 @@ public class CutscenePlayer : MonoBehaviour
         CustomLog.Info($"컷씬 스킵 - index:{_index}");
         _skipFrame = Time.frameCount;
         EndCutscene();
+    }
+
+    // 스킵 버튼 색상 변경 (true = 아이템 색, false = 스테이지 색)
+    private void ApplySkipButtonColor(bool useItemColor)
+    {
+        Color color = useItemColor ? skipColorItem : skipColorStage;
+        if (skipButton != null && skipButton.targetGraphic != null) skipButton.targetGraphic.color = color; // Image/TMP 텍스트 모두 대응
     }
 
     // 스킵 버튼을 누르는 탭이 대사 넘기기로도 처리되지 않게 체크

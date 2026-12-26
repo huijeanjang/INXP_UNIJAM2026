@@ -44,7 +44,7 @@ public class CutsceneManager : MonoBehaviour
         itemCutsceneBG.SetActive(true); // 아이템 컷씬 배경 활성화
         GameManager.Instance.soundManager.PlayBGM(itemCutsceneDatas[stageIndex].targetBGM);
         CustomLog.Info("아이템 컷씬 스테이지: " + stageIndex + " 재생 BGM: " + itemCutsceneDatas[stageIndex].targetBGM);
-        player.Play(itemCutsceneDatas[stageIndex].frames, () => PlayStageCutscene(stageIndex));
+        player.Play(itemCutsceneDatas[stageIndex].frames, () => PlayStageCutscene(stageIndex), isItemCutscene: true);
     }
 
     public void PlayStageCutscene(int stageIndex)
@@ -54,7 +54,7 @@ public class CutsceneManager : MonoBehaviour
         CustomLog.Info("재생되는 컷: " + cutsceneDatas[stageIndex + 1].name + " 재생 BGM: " + cutsceneDatas[stageIndex + 1].targetBGM);
 
         var data = cutsceneDatas[stageIndex + 1]; // stageIndex는 0부터 시작하므로 +1 (0번 컷씬은 인트로)
-        player.Play(data.frames, EndCutscene); // 끝나면 콜백으로 End 호출
+        player.Play(data.frames, EndCutscene, isItemCutscene: false); // 끝나면 콜백으로 End 호출
     }
 
     public void EndCutscene()
