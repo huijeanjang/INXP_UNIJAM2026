@@ -13,6 +13,8 @@ public class ReViewManager : MonoBehaviour
 
     [Header("Cutscene Buttons")]
     [SerializeField] private Button[] cutSceneButtons;   // 버튼 5개 (인트로 + 스테이지 4개)
+    [SerializeField] private Sprite unlockedSprite; // 해금 스프라이트 (모든 버튼 공통)
+    [SerializeField] private Sprite lockedSprite;   // 미해금 스프라이트 (모든 버튼 공통)
 
     [Header("Description Popup")]
     [SerializeField] private GameObject descriptionPanel; // 설명 팝업 패널
@@ -40,11 +42,22 @@ public class ReViewManager : MonoBehaviour
     {
         for (int i = 0; i < cutSceneButtons.Length; i++)
         {
+            Button button = cutSceneButtons[i];
+            if (button == null) continue;
+
             bool isUnlocked = IsButtonUnlocked(i);
 
-            // 스프라이트는 항상 동일하게 유지하고, 잠금 여부는 Button의
-            // interactable 상태(Color Tint의 Disabled Color)로만 표현한다.
-            cutSceneButtons[i].interactable = isUnlocked;
+            // 잠금 여부는 해금/미해금 스프라이트로 표현
+            Sprite sprite = isUnlocked ? unlockedSprite : lockedSprite;
+            if (button.image != null && sprite != null)
+                button.image.sprite = sprite;
+
+            // 미해금 버튼이 Disabled Color로 어두워지지 않도록 Normal Color와 동일하게 맞춤
+            ColorBlock colors = button.colors;
+            colors.disabledColor = colors.normalColor;
+            button.colors = colors;
+
+            button.interactable = isUnlocked; // 클릭은 해금된 버튼만
         }
     }
 
