@@ -132,8 +132,8 @@ TextureImporter:
       name: Img_CC_Curtain_0
       rect:
         serializedVersion: 2
-        x: 956
-        y: 268
+        x: 590
+        y: 265
         width: 122
         height: 121
       alignment: 0
@@ -154,10 +154,10 @@ TextureImporter:
       name: Img_CC_Curtain_1
       rect:
         serializedVersion: 2
-        x: 1240
-        y: 2
-        width: 1100
-        height: 1018
+        x: 874
+        y: 0
+        width: 1466
+        height: 1017
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
