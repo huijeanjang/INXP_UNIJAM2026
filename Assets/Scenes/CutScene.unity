@@ -848,6 +848,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b250eafd40b1a4c5f804f9a23341c71e, type: 2}
   - {fileID: 11400000, guid: 8b264c58744e14979a380f4dd1932c44, type: 2}
   player: {fileID: 332083811}
+  bgmFadeInDuration: 3
 --- !u!4 &798580507
 Transform:
   m_ObjectHideFlags: 0
