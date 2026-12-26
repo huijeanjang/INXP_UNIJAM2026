@@ -17,6 +17,18 @@ public class GameOverUIController : MonoBehaviour
     [SerializeField] private string failAlarmText = "조금만 더 모으면 될 거 같아요! 아자아자!";              // 클리어 실패
     [SerializeField] private string clearTitleFormat = "{0} 추억 수집 성공!"; // 클리어 타이틀, {0} = 스테이지별 시절 이름
     [SerializeField] private string failTitleFormat = "{0} 추억 수집 실패..."; // 실패 타이틀, {0} = 스테이지별 시절 이름
+    [SerializeField] private string rankTitleText = "추억 수집 결과"; // 랭크모드 타이틀
+    [SerializeField] private string rankHighScoreFormat = "최고 점수 {0}점"; // 랭크모드 알람, {0} = 랭크모드 최고 점수
+
+    [Header("Rank Mode Layout (anchoredPosition.y, 랭크모드에서만 적용)")]
+    [SerializeField] private float rankGameResultPosY = 70f;
+    [SerializeField] private float rankAlarmTitlePosY = 250f;
+    [SerializeField] private float rankAlarmPosY = -100f;
+
+    // 기본 위치 (씬에 배치된 값, 랭크모드가 아닐 때 복원용)
+    private float _defaultGameResultPosY;
+    private float _defaultAlarmTitlePosY;
+    private float _defaultAlarmPosY;
 
     [Header("Scene Names")]
     [SerializeField] private string CutSceneName = "CutScene";
@@ -27,6 +39,14 @@ public class GameOverUIController : MonoBehaviour
     [SerializeField] private GameObject LobbyButton; // 로비로 버튼
     [SerializeField] private GameObject RestartButton; // 다시하기 버튼
     [SerializeField] private GameObject RankingButton; // 랭킹 보기 버튼 (랭크모드 전용)
+
+    private void Awake()
+    {
+        // 기본 위치 저장
+        if (gameResult != null) _defaultGameResultPosY = gameResult.rectTransform.anchoredPosition.y;
+        if (alarmTitle != null) _defaultAlarmTitlePosY = alarmTitle.rectTransform.anchoredPosition.y;
+        if (alarm != null) _defaultAlarmPosY = alarm.rectTransform.anchoredPosition.y;
+    }
 
     private void Start()
     {
@@ -72,12 +92,14 @@ public class GameOverUIController : MonoBehaviour
         // 랭킹모드일 시
         if (GameManager.Instance.IsRankMode)
         {
+            ApplyResultLayout(isRankMode: true);
             gameResult.text = $"{myScore}점";
-            alarm.text = "";
-            if (alarmTitle != null) alarmTitle.text = "";
             if (starRating != null) starRating.gameObject.SetActive(false); // 랭크모드는 별 없음
 
-            GameManager.Instance.UpdateRankModeScore(myScore);
+            GameManager.Instance.UpdateRankModeScore(myScore); // 최고 점수 갱신 후 출력해야 이번 판 점수가 반영됨
+
+            if (alarmTitle != null) alarmTitle.text = rankTitleText;
+            alarm.text = string.Format(rankHighScoreFormat, GameManager.Instance.GameData.rankModeHighScore);
 
             GiveButton.SetActive(false);
             RestartButton.SetActive(true);
@@ -89,6 +111,7 @@ public class GameOverUIController : MonoBehaviour
         }
 
         RankingButton.SetActive(false);
+        ApplyResultLayout(isRankMode: false); // 랭크모드가 아니면 반드시 기본 위치
 
         // 스테이지별 최고점수 기록 업데이트
         GameManager.Instance.UpdateStageHighScore(GameSceneManager.Instance.CurrentScore);
@@ -159,6 +182,21 @@ public class GameOverUIController : MonoBehaviour
         return (stageEraNames != null && stageIndex >= 0 && stageIndex < stageEraNames.Length)
             ? stageEraNames[stageIndex]
             : "";
+    }
+
+    // 결과창 텍스트 위치 (랭크모드 전용 위치 / 기본 위치)
+    private void ApplyResultLayout(bool isRankMode)
+    {
+        SetPosY(gameResult, isRankMode ? rankGameResultPosY : _defaultGameResultPosY);
+        SetPosY(alarmTitle, isRankMode ? rankAlarmTitlePosY : _defaultAlarmTitlePosY);
+        SetPosY(alarm, isRankMode ? rankAlarmPosY : _defaultAlarmPosY);
+    }
+
+    private static void SetPosY(TextMeshProUGUI text, float y)
+    {
+        if (text == null) return;
+        var pos = text.rectTransform.anchoredPosition;
+        text.rectTransform.anchoredPosition = new Vector2(pos.x, y);
     }
 
     // 첫 클리어 시: 선물하러 가기 버튼만 표시
